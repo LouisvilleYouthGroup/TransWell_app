@@ -1,6 +1,8 @@
 # myapp/serializers.py
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
+from .models import Resource
+from .models import Post
 User = get_user_model()
 
 class UserRegisterSerializer(serializers.ModelSerializer):
@@ -10,7 +12,15 @@ class UserRegisterSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ('username', 'email', 'password', 'password2')
+        fields = (
+            'username', 
+            'email', 
+            'password', 
+            'password2',
+            'city',
+            'status_message',
+            'identity'
+            )
         extra_kwargs = {
             'password': {'write_only': True}
         }
@@ -24,11 +34,76 @@ class UserRegisterSerializer(serializers.ModelSerializer):
         user = User.objects.create_user(
             username=validated_data['username'],
             email=validated_data['email'],
-            password=validated_data['password']
+            password=validated_data['password'],
+            city=validated_data['city'],
+            status_message=validated_data['status_message'],
+            identity=validated_data['identity']
         )
         return user
+
+class UserUpdateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = (
+            'username', 
+            'email', 
+            'city',
+            'status_message',
+            'identity'
+            )
+        read_only_fields = ('username',) # Optional: make username read-only after creation
+
+    def __init__(self, *args, **kwargs):
+        # Call the super constructor
+        super().__init__(*args, **kwargs)
+        # Make all fields optional for partial updates
+        for field_name, field in self.fields.items():
+            field.required = False
+
+    def validate_email(self, value):
+        # Optional: Add validation to ensure email is unique if it's being updated
+        # This will prevent users from setting an email that already exists for another user.
+        if self.instance and self.instance.email == value:
+            return value # Email not changed, no need to validate uniqueness against itself
+
+        if User.objects.filter(email=value).exclude(id=self.instance.id if self.instance else None).exists():
+            raise serializers.ValidationError("This email is already in use by another account.")
+        return value
+
+    def update(self, instance, validated_data):
+        # The default ModelSerializer update method handles updating fields
+        # that are present in validated_data. No need for manual field updates.
+        return super().update(instance, validated_data)
 
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ('id', 'username', 'email')
+        fields = ('id', 'username', 'email', 'city', 'status_message', 'identity')
+
+class ResourceSerializer(serializers.ModelSerializer):
+    # Display username instead of user ID for the 'user' field
+    user = serializers.ReadOnlyField(source='user.username')
+
+    class Meta:
+        model = Resource
+        fields = ('id', 'user', 'name', 'type', 'url', 'pub_date', 'public')
+        read_only_fields = ('user', 'pub_date') # User and pub_date are set automatically
+
+    def create(self, validated_data):
+        # The 'user' field is automatically set to the requesting user in the view,
+        # so we don't need to handle it here unless you want more complex logic.
+        return Resource.objects.create(**validated_data)
+
+class PostSerializer(serializers.ModelSerializer):
+    # Display username instead of user ID for the 'user' field
+    user = serializers.ReadOnlyField(source='user.username')
+
+    class Meta:
+        model = Post
+        fields = ('id', 'user', 'title', 'body', 'emoji', 'status_message', 'pub_date', 'public')
+        read_only_fields = ('user', 'pub_date') # User and pub_date are set automatically
+
+    def create(self, validated_data):
+        # The 'user' field is automatically set to the requesting user in the view,
+        # so we don't need to handle it here unless you want more complex logic.
+        return Post.objects.create(**validated_data)

@@ -5,25 +5,37 @@ class CustomUser(AbstractUser):
     # Add your custom fields here
     city = models.CharField(max_length=200)
     status_message = models.CharField(max_length=128, blank=True, null=True)
-    identiy = models.DateField(max_length=200, blank=True, null=True)
+    identity = models.CharField(max_length=200, blank=True, null=True)
 
     def __str__(self):
         return self.username
     
 class Resource(models.Model):
-    user = models.ForeignKey(CustomUser, on_delete=models.CASCADE)
+    user = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='resources')
     name = models.CharField(max_length=200)
     type = models.CharField(max_length=200)
     url  = models.CharField(max_length=200)
-    pub_date = models.DateTimeField("date published")
-    public = models.BooleanField()
+    pub_date = models.DateTimeField("date published", auto_now_add=True) # auto_now_add for creation time
+    public = models.BooleanField(default=False) # Default to false for privacy
+
+    def __str__(self):
+        return f"{self.name} ({self.user.username})"
+
+    class Meta:
+        ordering = ['-pub_date'] # Order by most recent first
 
 class Post(models.Model):
     user = models.ForeignKey(CustomUser, on_delete=models.CASCADE)
     title = models.CharField(max_length=200)
-    body = models.CharField(max_length=200)
-    emoji  = models.CharField(max_length=200)
+    body = models.CharField()
+    emoji  = models.CharField(max_length=10, blank=True, null=True) 
     # image = models.ImageField()
-    status_message  = models.CharField(max_length=200)
-    pub_date = models.DateTimeField("date published")
-    public = models.BooleanField()
+    status_message  = models.CharField(max_length=128)
+    pub_date = models.DateTimeField("date published", auto_now_add=True) # auto_now_add for creation time
+    public = models.BooleanField(default=False) # Default to false for privacy
+    
+    def __str__(self):
+        return f"{self.title} ({self.user.username})"
+
+    class Meta:
+        ordering = ['-pub_date'] # Order by most recent first
