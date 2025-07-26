@@ -36,7 +36,7 @@ class Post(models.Model):
     user = models.ForeignKey(CustomUser, on_delete=models.CASCADE)
     group = models.ForeignKey(Group, on_delete=models.CASCADE)
     title = models.CharField(max_length=200)
-    body = models.CharField()
+    body = models.CharField(max_length=200)
     emoji  = models.CharField(max_length=10, blank=True, null=True) 
     # image = models.ImageField()
     feeling  = models.CharField(max_length=128)
