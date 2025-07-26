@@ -1,8 +1,7 @@
 # myapp/serializers.py
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
-from .models import Resource
-from .models import Post
+from .models import Resource, Group, Post
 User = get_user_model()
 
 class UserRegisterSerializer(serializers.ModelSerializer):
@@ -19,7 +18,7 @@ class UserRegisterSerializer(serializers.ModelSerializer):
             'password2',
             'city',
             'status_message',
-            'identity'
+            'flair'
             )
         extra_kwargs = {
             'password': {'write_only': True}
@@ -37,7 +36,7 @@ class UserRegisterSerializer(serializers.ModelSerializer):
             password=validated_data['password'],
             city=validated_data['city'],
             status_message=validated_data['status_message'],
-            identity=validated_data['identity']
+            flair=validated_data['flair']
         )
         return user
 
@@ -49,7 +48,7 @@ class UserUpdateSerializer(serializers.ModelSerializer):
             'email', 
             'city',
             'status_message',
-            'identity'
+            'flair'
             )
         read_only_fields = ('username',) # Optional: make username read-only after creation
 
@@ -78,7 +77,7 @@ class UserUpdateSerializer(serializers.ModelSerializer):
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ('id', 'username', 'email', 'city', 'status_message', 'identity')
+        fields = ('id', 'username', 'email', 'city', 'status_message', 'flair')
 
 class ResourceSerializer(serializers.ModelSerializer):
     # Display username instead of user ID for the 'user' field
@@ -98,12 +97,25 @@ class PostSerializer(serializers.ModelSerializer):
     # Display username instead of user ID for the 'user' field
     user = serializers.ReadOnlyField(source='user.username')
 
+    # Option 1: Display group name (read-only)
+    # This is suitable if you want to display the group name in GET requests,
+    # but for POST/PUT, you'll need to send the group ID.
+    group_name = serializers.CharField(source='group.name', read_only=True)
+
+    # Option 2: Allow setting group by ID (writable)
+    # This is often what you need for POST/PUT requests where you provide the group's ID.
+    group = serializers.PrimaryKeyRelatedField(queryset=Group.objects.all())
+
+
     class Meta:
         model = Post
-        fields = ('id', 'user', 'title', 'body', 'emoji', 'status_message', 'pub_date', 'public')
-        read_only_fields = ('user', 'pub_date') # User and pub_date are set automatically
+        fields = ('id', 'user', 'group', 'group_name', 'title', 'body', 'emoji', 'feeling', 'pub_date', 'public')
+        # 'user' and 'pub_date' are set automatically by the view/model
+        # 'group_name' is read-only because it's a derived field
+        read_only_fields = ('user', 'pub_date', 'group_name')
 
     def create(self, validated_data):
         # The 'user' field is automatically set to the requesting user in the view,
         # so we don't need to handle it here unless you want more complex logic.
+        # Ensure that the 'group' object is correctly passed if using PrimaryKeyRelatedField
         return Post.objects.create(**validated_data)

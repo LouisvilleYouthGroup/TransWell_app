@@ -1,0 +1,45 @@
+### Get a list of all resources
+GET http://127.0.0.1:8000/api/resources/
+Authorization: token xxxxx
+
+### Create a new private resource
+POST http://127.0.0.1:8000/api/resources/
+Content-Type: application/json
+Authorization: token xxxxx
+
+{
+    "name": "My Private Document Link",
+    "type": "Document",
+    "url": "https://example.com/private-doc-123",
+    "public": false
+}
+
+### Create a new public resource
+POST http://127.0.0.1:8000/api/resources/
+Content-Type: application/json
+Authorization: token xxxxx
+
+{
+    "name": "Public Tutorial Video",
+    "type": "Video",
+    "url": "https://youtube.com/watch?v=tutorial-video-abc",
+    "public": true
+}
+
+### Get a specific resource by ID (Replace with an actual Resource ID)
+GET http://127.0.0.1:8000/api/resources/1/
+Authorization: token xxxxx
+
+### Update a specific resource (PATCH request to partially update)
+PATCH http://127.0.0.1:8000/api/resources/1/
+Content-Type: application/json
+Authorization: token xxxxx
+
+{
+    "name": "Updated Tutorial Link",
+    "url": "https://new-example.com/updated-tutorial"
+}
+
+### Delete a specific resource (Replace with an actual Resource ID)
+DELETE http://127.0.0.1:8000/api/resources/1/
+Authorization: token xxxxx

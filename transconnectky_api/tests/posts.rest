@@ -1,0 +1,53 @@
+### Get a list of all posts (Optional, for testing)
+GET http://127.0.0.1:8000/api/posts/
+Authorization: token xxxxx
+
+### Create a new private blog post
+POST http://127.0.0.1:8000/api/posts/
+Content-Type: application/json
+Authorization: token xxxxx
+
+{
+    "group": 1,
+    "title": "My Private Blog Post",
+    "body": "What a lot of text in this post I have here.",
+    "emoji": ":(",
+    "feeling": "Feeling thoughtful today", 
+    "public": false
+}
+
+### Create a new public blog post
+
+POST http://127.0.0.1:8000/api/posts/
+Content-Type: application/json
+Authorization: token xxxxx
+
+{
+    "group": 1,                     
+    "title": "My Public Announcement",
+    "body": "This is important news for everyone!",
+    "emoji": ":tada:",
+    "feeling": "Excited!",
+    "public": true
+}
+
+### Get a specific post by ID (Replace with an actual Post ID)
+
+GET http://127.0.0.1:8000/api/posts/1/
+Authorization: token xxxxx
+
+### Update a specific post (PATCH request to partially update)
+
+PATCH http://127.0.0.1:8000/api/posts/1/
+Content-Type: application/json
+Authorization: token xxxxx
+
+{
+    "title": "Updated Title for My Private Post",
+    "feeling": "A bit tired now"
+}
+
+### Delete a specific post (Replace with an actual Post ID)
+
+DELETE http://127.0.0.1:8000/api/posts/1/
+Authorization: token xxxxx

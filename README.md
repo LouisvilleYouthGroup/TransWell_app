@@ -52,7 +52,7 @@ Content-Type: application/json
     "password2": "Pass1234!", 
     "email": "kasey@mail.com", 
     "city": "Louisville", 
-    "identity": "She/Her", 
+    "flair": "She/Her", 
     "status_message": "a message" 
 }
 ```
