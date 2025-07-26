@@ -13,7 +13,7 @@ class UserRegisterSerializer(serializers.ModelSerializer):
         model = User
         fields = (
             'username', 
-            'email', 
+            'email',
             'password', 
             'password2',
             'city',
@@ -48,7 +48,8 @@ class UserUpdateSerializer(serializers.ModelSerializer):
             'email', 
             'city',
             'status_message',
-            'flair'
+            'flair',
+            'profile_pic',
             )
         read_only_fields = ('username',) # Optional: make username read-only after creation
 
@@ -77,7 +78,7 @@ class UserUpdateSerializer(serializers.ModelSerializer):
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ('id', 'username', 'email', 'city', 'status_message', 'flair')
+        fields = ('id', 'username', 'email', 'city', 'status_message', 'flair', 'profile_pic')
 
 class ResourceSerializer(serializers.ModelSerializer):
     # Display username instead of user ID for the 'user' field
