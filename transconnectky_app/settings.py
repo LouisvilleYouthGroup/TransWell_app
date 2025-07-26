@@ -145,3 +145,6 @@ REST_FRAMEWORK = {
         'rest_framework.permissions.IsAuthenticated', # Require authentication for all views by default
     ]
 }
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media') # This will create a 'media' folder at your project root

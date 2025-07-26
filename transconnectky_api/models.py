@@ -6,8 +6,7 @@ class CustomUser(AbstractUser):
     city = models.CharField(max_length=200)
     status_message = models.CharField(max_length=128, blank=True, null=True)
     flair = models.CharField(max_length=200, blank=True, null=True)
-    avatarUrl = models.CharField(max_length=200, blank=True, null=True)
-    profilePicUrl = models.CharField(max_length=200, blank=True, null=True)
+    profile_pic = models.ImageField(upload_to='post_images/', blank=True, null=True)
 
     def __str__(self):
         return self.username
