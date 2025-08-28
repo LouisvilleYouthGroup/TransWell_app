@@ -38,7 +38,6 @@ Assumptions:
 - /api/login/
 - /api/profile/
 - /api/resources/
-- /api/resources/
 - /api/posts/
 - /api/comments/
 
