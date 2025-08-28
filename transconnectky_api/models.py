@@ -58,7 +58,7 @@ class Comment(models.Model):
     content = models.CharField(max_length=10, blank=True, null=True) 
     pub_date = models.DateTimeField("date published", auto_now_add=True)
     def __str__(self):
-        return f"{self.title} ({self.user.username})"
+        return f"{self.content} ({self.user.username})"
 
 class Reaction(models.Model):
     type = models.CharField(max_length=32)

@@ -1,0 +1,65 @@
+### Get a list of all comments (Optional, for testing)
+GET http://127.0.0.1:8000/api/comments/
+Authorization: token xxxxx
+
+### Create a new comment on a specific post (private by default, if 'public' field exists and is false)
+# Replace [POST_ID] with the actual ID of a Post
+POST http://127.0.0.1:8000/api/comments/
+Content-Type: application/json
+Authorization: token xxxxx
+
+{
+    "post": [POST_ID],
+    "content": "This is a great post! I really enjoyed reading it.",
+    "public": false
+}
+
+### Create another comment on a specific post (public)
+# Replace [POST_ID] with the actual ID of a Post
+POST http://172.0.0.1:8000/api/comments/
+Content-Type: application/json
+Authorization: token xxxxx
+
+{
+    "post": [POST_ID],
+    "content": "Public comment: Thanks for sharing this information!",
+    "public": true
+}
+
+### Get a specific comment by ID (Replace with an actual Comment ID)
+GET http://127.0.0.1:8000/api/comments/1/
+Authorization: token xxxxx
+
+### Update a specific comment (PATCH request to partially update)
+# Replace [COMMENT_ID] with an actual Comment ID
+PATCH http://127.0.0.1:8000/api/comments/[COMMENT_ID]/
+Content-Type: application/json
+Authorization: token xxxxx
+
+{
+    "content": "I've updated my comment to be more precise."
+}
+
+### Delete a specific comment (Replace with an actual Comment ID)
+# Replace [COMMENT_ID] with an actual Comment ID
+DELETE http://127.0.0.1:8000/api/comments/[COMMENT_ID]/
+Authorization: token xxxxx
+
+### Attempt to create a comment without authentication (should fail)
+POST http://127.0.0.1:8000/api/comments/
+Content-Type: application/json
+
+{
+    "post": [POST_ID],
+    "content": "This comment should not be created without a token."
+}
+
+### Attempt to update a comment without being the owner (should fail if IsOwnerOrReadOnlyPublic is enforced)
+# Replace [COMMENT_ID] with an actual Comment ID
+PATCH http://127.0.0.1:8000/api/comments/[COMMENT_ID]/
+Content-Type: application/json
+Authorization: token xxxxx_another_user_token # Use a token from a different user
+
+{
+    "content": "Trying to update someone else's comment."
+}

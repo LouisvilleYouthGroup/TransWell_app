@@ -33,6 +33,15 @@ Assumptions:
 - **xxxxx** is a valid token recieved from either the signup or login route. 
 - All data in the Examples is mock.
 
+### Valid Routes
+- /api/signup/
+- /api/login/
+- /api/profile/
+- /api/resources/
+- /api/resources/
+- /api/posts/
+- /api/comments/
+
 ### Users
 
 <details>
@@ -168,3 +177,4 @@ Content-Type: application/json
 Authorization: token xxxxx
 ```
 </details>
+
