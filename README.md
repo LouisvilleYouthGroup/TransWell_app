@@ -116,10 +116,13 @@ Content-Type: application/json
 Authorization: token xxxxx
 
 {
-    "name": "My Public Blog Post",
-    "type": "Blog",
-    "url": "https://example.com/blog1",
-    "public": true
+    "name": "My Private Document Link",
+    "type": "Document",
+    "url": "https://example.com/private-doc-123",
+    "public": false,
+    "description": "A private document for internal use.",
+    "provider": "Internal Team",
+    "tags": ["documentation", "private", "internal"]
 }
 ```
 #### Get All
@@ -151,7 +154,7 @@ Post Endpoints
 ```
 POST http://transconnectky/api/posts/
 Content-Type: application/json 
-Authorization: token 0c12ae0d159bdd154d80a8aead755e5a1c2afe80
+Authorization: token xxxxx
 
 {
     "title": "My Private Blog Post",
@@ -176,4 +179,117 @@ Content-Type: application/json
 Authorization: token xxxxx
 ```
 </details>
+</br>
 
+### Messages
+Messages are between users. They can be retrieved by specific ID only if the sender or recipient is the authenticated party.
+
+<details>
+
+<summary>
+Message Endpoints
+</summary>
+
+#### Create Example
+```
+POST http://transconnectky/api/messages/
+Content-Type: application/json 
+Authorization: token xxxxx
+
+{
+    "recipient": 1,
+    "content": "Hello, this is a test message from me!"
+}
+```
+
+#### Get All
+```
+GET http://transconnectky/api/messages/
+Content-Type: application/json 
+Authorization: token xxxxx
+```
+
+#### Get by ID
+```
+GET http://transconnectky/api/messages/{id}
+Content-Type: application/json 
+Authorization: token xxxxx
+```
+
+#### Get Messages Between Users by user_id
+```
+GET http://127.0.0.1:8000/api/messages/messages_between/?user_id={user_id}
+Authorization: token xxxxx
+```
+
+Example output:
+``` json
+[
+  {
+    "id": 1,
+    "sender": {
+      "id": 1,
+      "username": "pmaxwell"
+    },
+    "recipient": {
+      "id": 2,
+      "username": "maddie"
+    },
+    "content": "Hi girl!",
+    "timestamp": "2025-09-15T19:12:30.273609-05:00",
+    "is_read": false
+  },
+  {
+    "id": 2,
+    "sender": {
+      "id": 2,
+      "username": "maddie"
+    },
+    "recipient": {
+      "id": 1,
+      "username": "pmaxwell"
+    },
+    "content": "What's going on?",
+    "timestamp": "2025-09-15T19:25:41.081646-05:00",
+    "is_read": true
+  }
+]
+```
+
+</details>
+</br>
+
+Groups are created by users and can be joined by anyone, but only the creator and admins can update or delete them. All groups are public.
+
+<details>
+<summary>
+Group Endpoints
+</summary>
+
+All actions for Groups can be called from the same API URL; the type can change between POST, PATCH, GET, and DELETE.
+
+#### Create Example
+```
+POST http://127.0.0.1:8000/api/groups/
+Content-Type: application/json
+Authorization: token xxxxx
+
+{
+    "name": "Gardening Club",
+    "description": "A group for sharing tips on gardening.",
+    "avatarUrl": "https://example.com/avatars/gardening.png"
+}
+```
+#### Get All
+```
+GET http://127.0.0.1:8000/api/groups/
+Authorization: token xxxxx
+```
+#### Get by ID
+```
+GET http://127.0.0.1:8000/api/groups/{id}/
+Authorization: token xxxxx
+```
+
+</details>
+</br>

@@ -11,7 +11,10 @@ Authorization: token xxxxx
     "name": "My Private Document Link",
     "type": "Document",
     "url": "https://example.com/private-doc-123",
-    "public": false
+    "public": false,
+    "description": "A private document for internal use.",
+    "provider": "Internal Team",
+    "tags": ["documentation", "private", "internal"]
 }
 
 ### Create a new public resource
@@ -23,7 +26,10 @@ Authorization: token xxxxx
     "name": "Public Tutorial Video",
     "type": "Video",
     "url": "https://youtube.com/watch?v=tutorial-video-abc",
-    "public": true
+    "public": true,
+    "description": "A tutorial video on Django REST Framework.",
+    "provider": "Django Tutorials",
+    "tags": ["tutorial", "video", "django", "rest-framework"]
 }
 
 ### Get a specific resource by ID (Replace with an actual Resource ID)
@@ -37,7 +43,9 @@ Authorization: token xxxxx
 
 {
     "name": "Updated Tutorial Link",
-    "url": "https://new-example.com/updated-tutorial"
+    "url": "https://new-example.com/updated-tutorial",
+    "description": "This is an updated description of the resource.",
+    "tags": ["updated-tag", "tutorial"]
 }
 
 ### Delete a specific resource (Replace with an actual Resource ID)

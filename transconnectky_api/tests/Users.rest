@@ -13,19 +13,19 @@ Content-Type: application/json
 ### Get the User Profile information
 GET http://127.0.0.1:8000/api/profile/
 Content-Type: application/json 
-Authorization: token 0c12ae0d159bdd154d80a8aead755e5a1c2afe80
+Authorization: token xxxxx
 
 ### Update User Profile data only
 PATCH http://127.0.0.1:8000/api/profile/
 Content-Type: application/json
-Authorization: Token 0c12ae0d159bdd154d80a8aead755e5a1c2afe80
+Authorization: Token xxxxx
 
 { "status_message": "Testing" }
 
 ### Update User Profile with Image
 PATCH http://127.0.0.1:8000/api/profile/
 Content-Type: multipart/form-data; boundary=MfnBoundry
-Authorization: Token 0c12ae0d159bdd154d80a8aead755e5a1c2afe80
+Authorization: Token xxxxx
 
 --MfnBoundry
 Content-Disposition: form-data; name="profile_pic"; filename="LuxToken.png"

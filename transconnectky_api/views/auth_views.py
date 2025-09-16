@@ -32,7 +32,11 @@ class UserLoginView(APIView):
 
         if user:
             token, created = Token.objects.get_or_create(user=user)
-            return Response({'token': token.key}, status=status.HTTP_200_OK)
+            user_serializer = UserSerializer(user)
+            return Response({
+                'token': token.key,
+                'user': user_serializer.data
+            }, status=status.HTTP_200_OK)
         return Response({'error': 'Invalid Credentials'}, status=status.HTTP_400_BAD_REQUEST)
 
 class UserLogoutView(APIView):

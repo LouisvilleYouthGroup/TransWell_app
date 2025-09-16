@@ -1,6 +1,6 @@
 # myapp/urls.py
 from django.urls import path, include
-from .views import UserSignUpView, UserLoginView, UserLogoutView, TestTokenView, UserUpdateView, ResourceViewSet, PostViewSet, CommentViewSet 
+from .views import UserSignUpView, UserLoginView, UserLogoutView, TestTokenView, UserUpdateView, ResourceViewSet, PostViewSet, CommentViewSet, GroupViewSet, MessageViewSet
 from rest_framework.authtoken.views import obtain_auth_token # DRF's built-in login
 from rest_framework.routers import DefaultRouter
 
@@ -8,6 +8,8 @@ router = DefaultRouter()
 router.register(r'resources', ResourceViewSet, basename='resource') # Register the ResourceViewSet
 router.register(r'posts', PostViewSet, basename='post') # Register the PostViewSet
 router.register(r'comments', CommentViewSet, basename='comment')
+router.register(r'groups', GroupViewSet)
+router.register(r'messages', MessageViewSet, basename='message')
 
 urlpatterns = [
     # Custom routes

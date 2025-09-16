@@ -1,0 +1,35 @@
+### Get a list of all messages (Optional, for testing)
+GET http://127.0.0.1:8000/api/messages/
+Authorization: token xxxxx
+
+### Create a new message
+POST http://127.0.0.1:8000/api/messages/
+Content-Type: application/json
+Authorization: token xxxxx
+
+{
+    "recipient": 1,
+    "content": "Hello, this is a test message from me!"
+}
+
+### Get a specific messages by ID (Replace with an actual messages ID)
+
+GET http://127.0.0.1:8000/api/messages/1/
+Authorization: token xxxxx
+
+### Update a specific messages (PATCH request to partially update)
+
+PATCH http://127.0.0.1:8000/api/messages/1/
+Content-Type: application/json
+Authorization: token xxxxx
+
+{
+    "content": "Hello, this is a corrected test message from me!"
+}
+
+### Delete a specific messages (Replace with an actual messages ID)
+DELETE http://127.0.0.1:8000/api/messages/1/
+Authorization: token xxxxx
+
+GET http://127.0.0.1:8000/api/messages/messages_between/?user_id=1
+Authorization: token xxxxx

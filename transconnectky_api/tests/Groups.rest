@@ -1,0 +1,31 @@
+### Get a list of all groups
+GET http://127.0.0.1:8000/api/groups/
+Authorization: token xxxxx
+
+### Create a new group
+POST http://127.0.0.1:8000/api/groups/
+Content-Type: application/json
+Authorization: token xxxxx
+
+{
+    "name": "Gardening Club",
+    "description": "A group for sharing tips on gardening.",
+    "avatarUrl": "https://example.com/avatars/gardening.png"
+}
+
+### Get a specific group by ID (Replace with an actual Group ID)
+GET http://127.0.0.1:8000/api/groups/1/
+Authorization: token xxxxx
+
+### Update a specific group (PATCH request to partially update)
+PATCH http://127.0.0.1:8000/api/groups/1/
+Content-Type: application/json
+Authorization: token xxxxx
+
+{
+    "description": "A group for green thumbs to share tips and photos."
+}
+
+### Delete a specific group (Replace with an actual Group ID)
+DELETE http://127.0.0.1:8000/api/groups/1/
+Authorization: token xxxxx

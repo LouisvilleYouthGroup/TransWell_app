@@ -2,9 +2,9 @@
 from rest_framework import viewsets
 from rest_framework.permissions import IsAuthenticated
 from django.db.models import Q
-from ..serializers import PostSerializer # Note the relative import
-from ..models import Post # Note the relative import
-from ..permissions import IsOwnerOrReadOnlyPublic # Note the relative import
+from ..serializers import PostSerializer
+from ..models import Post
+from ..permissions import IsOwnerOrReadOnlyPublic
 
 class PostViewSet(viewsets.ModelViewSet):
     serializer_class = PostSerializer
@@ -12,18 +12,24 @@ class PostViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         """
-        Custom queryset to filter post based on ownership and public status.
-        - Authenticated users see their own post + all public post.
-        - Unauthenticated users see only public post.
+        Custom queryset to filter posts and prefetch related comments.
+        - Authenticated users see their own posts + all public posts.
+        - Unauthenticated users see only public posts.
         """
         user = self.request.user
+        base_queryset = Post.objects.all()
+
         if user.is_authenticated:
-            return Post.objects.filter(Q(user=user) | Q(public=True)).distinct()
+            # Prefetch comments and the user for the comments
+            queryset = base_queryset.filter(Q(user=user) | Q(public=True))
         else:
-            return Post.objects.filter(public=True)
+            queryset = base_queryset.filter(public=True)
+
+        # Use prefetch_related for the many-to-one relationship (Post to Comment)
+        return queryset.prefetch_related('comments').distinct()
 
     def perform_create(self, serializer):
         """
-        Automatically set the user for a new resource to the requesting user.
+        Automatically set the user for a new resource.
         """
         serializer.save(user=self.request.user)
