@@ -34,6 +34,8 @@ Assumptions:
 - All data in the Examples is mock.
 
 ### Valid Routes
+Here is the updated table, including the new endpoint for getting active conversations.
+
 | Feature | HTTP Method | URL | Headers | Body/Query | Description |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **User Sign Up** | `POST` | `/api/signup/` | `Content-Type: application/json` | JSON object with `username`, `password`, `password2`, `email`, `city`, `flair`, `status_message` | Register a new user and receive a token. |
@@ -55,10 +57,15 @@ Assumptions:
 | **Get All Messages** | `GET` | `/api/messages/` | `Content-Type: application/json`, `Authorization: token xxxxx` | None | Get a list of all messages involving the authenticated user. |
 | **Get Message by ID** | `GET` | `/api/messages/{id}` | `Content-Type: application/json`, `Authorization: token xxxxx` | None (ID in URL path) | Get a specific message by its ID. |
 | **Get Messages Between Users** | `GET` | `/api/messages/messages_between/` | `Authorization: token xxxxx` | Query parameter `?user_id={user_id}` | Get the message history between the authenticated user and another user ID. |
+| **Get Active Conversations** | `GET` | `/api/messages/active_conversations/` | `Authorization: token xxxxx` | None | Get a list of all users the authenticated user has active conversations with. |
 | **Create Group** | `POST` | `/api/groups/` | `Content-Type: application/json`, `Authorization: token xxxxx` | JSON object with `name`, `description`, `avatarUrl` | Create a new public group. |
 | **Get All Groups** | `GET` | `/api/groups/` | `Authorization: token xxxxx` | None | Get a list of all public groups. |
 | **Get Group by ID** | `GET` | `/api/groups/{id}/` | `Authorization: token xxxxx` | None (ID in URL path) | Get a specific group by its ID. |
-
+| **Get All Comments (Optional)** | `GET` | `/api/comments/` | `Authorization: token xxxxx` | None | Get a list of all comments (primarily for testing/admin). |
+| **Create Comment on Post** | `POST` | `/api/comments/` | `Content-Type: application/json`, `Authorization: token xxxxx` | JSON object with `post` (ID), `content`, and optional `public` | Create a new comment on a specific post. |
+| **Get Comment by ID** | `GET` | `/api/comments/{id}/` | `Authorization: token xxxxx` | None (ID in URL path) | Get a specific comment by its ID. |
+| **Update Comment** | `PATCH` | `/api/comments/{id}/` | `Content-Type: application/json`, `Authorization: token xxxxx` | Partial JSON object with fields like `content` | Partially update a specific comment (requires user to be the owner). |
+| **Delete Comment** | `DELETE` | `/api/comments/{id}/` | `Authorization: token xxxxx` | None (ID in URL path) | Delete a specific comment (requires user to be the owner). |
 ### Users
 
 <details>
