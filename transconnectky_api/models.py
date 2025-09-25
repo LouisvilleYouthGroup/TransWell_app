@@ -67,7 +67,7 @@ class Post(models.Model):
     user = models.ForeignKey(CustomUser, on_delete=models.CASCADE)
     group = models.ForeignKey(Group, on_delete=models.CASCADE)
     title = models.CharField(max_length=200)
-    body = models.CharField(max_length=200)
+    body = models.CharField(max_length=500)
     emoji  = models.CharField(max_length=10, blank=True, null=True) 
     # image = models.ImageField()
     feeling  = models.CharField(max_length=128)
@@ -86,7 +86,7 @@ class FeaturedPost(models.Model):
 class Comment(models.Model):
     post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name='comments')
     user = models.ForeignKey(CustomUser, on_delete=models.CASCADE)
-    content = models.CharField(max_length=10, blank=True, null=True) 
+    content = models.CharField(max_length=500, blank=True, null=True) 
     pub_date = models.DateTimeField("date published", auto_now_add=True)
     def __str__(self):
         return f"{self.content} ({self.user.username})"
@@ -128,3 +128,38 @@ class Message(models.Model):
 
     def __str__(self):
         return f"Message from {self.sender.username} to {self.recipient.username}"
+
+class Friendship(models.Model):
+    # The user who initiates the friend request
+    from_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name='friendship_requests_sent',
+        on_delete=models.CASCADE
+    )
+    # The user who is invited to be a friend
+    to_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name='friendship_requests_received',
+        on_delete=models.CASCADE
+    )
+    # Status: 'pending' (waiting for acceptance), 'accepted' (they are friends)
+    status = models.CharField(
+        max_length=10, 
+        choices=[('pending', 'Pending'), ('accepted', 'Accepted')], 
+        default='pending'
+    )
+    # Timestamp for when the request was made
+    created_at = models.DateTimeField(auto_now_add=True)
+    # Timestamp for when the request was accepted
+    accepted_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        # Ensures that a unique relationship exists between two users
+        unique_together = ('from_user', 'to_user')
+        # Add an index on status for faster lookups
+        indexes = [
+            models.Index(fields=['status']),
+        ]
+
+    def __str__(self):
+        return f"{self.from_user.username} to {self.to_user.username} - {self.status}"

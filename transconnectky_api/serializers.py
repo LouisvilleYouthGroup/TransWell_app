@@ -1,7 +1,7 @@
 # myapp/serializers.py
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
-from .models import Resource, Group, Post, Comment, Message
+from .models import Resource, Group, Post, Comment, Message, Friendship
 User = get_user_model()
 
 class UserRegisterSerializer(serializers.ModelSerializer):
@@ -76,9 +76,34 @@ class UserUpdateSerializer(serializers.ModelSerializer):
         return super().update(instance, validated_data)
 
 class UserSerializer(serializers.ModelSerializer):
+    # Add a field to hold the list of friends
+    friends = serializers.SerializerMethodField()
+
     class Meta:
         model = User
-        fields = ('id', 'username', 'email', 'city', 'status_message', 'flair', 'profile_pic')
+        fields = ('id', 'username', 'email', 'city', 'status_message', 'flair', 'profile_pic', 'friends')
+        # Add 'friends' to the fields tuple
+
+    def get_friends(self, obj):
+        """
+        Returns a list of users who have an 'accepted' friendship with the current user.
+        """
+        # Get users where 'obj' is the 'from_user' and status is 'accepted'
+        friends_from = User.objects.filter(
+            friendship_requests_sent__to_user=obj, 
+            friendship_requests_sent__status='accepted'
+        )
+        # Get users where 'obj' is the 'to_user' and status is 'accepted'
+        friends_to = User.objects.filter(
+            friendship_requests_received__from_user=obj, 
+            friendship_requests_received__status='accepted'
+        )
+        
+        # Combine and remove duplicates (though unique_together should prevent most)
+        all_friends = (friends_from | friends_to).distinct()
+        
+        # Serialize the combined list
+        return FriendSerializer(all_friends, many=True).data
 
 class ResourceSerializer(serializers.ModelSerializer):
     user = serializers.ReadOnlyField(source='user.username')
@@ -179,3 +204,32 @@ class MessageSerializer(serializers.ModelSerializer):
             'id': obj.recipient.id,
             'username': obj.recipient.username
         }
+
+class BasicUserSerializer(serializers.ModelSerializer):
+    """
+    A basic serializer for listing users without the 'friends' relation lookup, 
+    improving performance for the all-user list view.
+    """
+    class Meta:
+        model = User
+        # Exclude 'friends' and potentially other sensitive/large fields
+        fields = ('id', 'username', 'city', 'status_message', 'flair', 'profile_pic')
+
+class FriendSerializer(serializers.ModelSerializer):
+    """
+    Minimal serializer for a user's friend list.
+    """
+    class Meta:
+        model = User
+        fields = ('id', 'username', 'city', 'status_message', 'flair', 'profile_pic')
+
+class FriendshipSerializer(serializers.ModelSerializer):
+    # Only need to expose 'to_user' ID when creating a request
+    # 'from_user' is derived from the request's authenticated user
+    to_username = serializers.CharField(source='to_user.username', read_only=True)
+    from_username = serializers.CharField(source='from_user.username', read_only=True)
+
+    class Meta:
+        model = Friendship
+        fields = ('id', 'from_user', 'to_user', 'from_username', 'to_username', 'status', 'created_at')
+        read_only_fields = ('from_user', 'status')

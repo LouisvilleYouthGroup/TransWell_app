@@ -34,12 +34,30 @@ Assumptions:
 - All data in the Examples is mock.
 
 ### Valid Routes
-- /api/signup/
-- /api/login/
-- /api/profile/
-- /api/resources/
-- /api/posts/
-- /api/comments/
+| Feature | HTTP Method | URL | Headers | Body/Query | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **User Sign Up** | `POST` | `/api/signup/` | `Content-Type: application/json` | JSON object with `username`, `password`, `password2`, `email`, `city`, `flair`, `status_message` | Register a new user and receive a token. |
+| **User Login** | `POST` | `/api/login/` | `Content-Type: application/json` | JSON object with `username`, `password` | Authenticate a user to receive a token. |
+| **Get User Profile** | `GET` | `/api/profile/` | `Content-Type: application/json`, `Authorization: token xxxxx` | None | Get details about the authenticated user's profile. |
+| **Update User Profile** | `PATCH` | `/api/profile/` | `Content-Type: application/json`, `Authorization: token xxxxx` | Partial JSON object with fields like `city`, `flair`, `status_message`, etc. | Update fields on the authenticated user's profile (username/password excluded). |
+| **Get All Users** | `GET` | `/api/users/` | `Content-Type: application/json`, `Authorization: token xxxxx` | None | Get a basic list of all users. |
+| **Search for New Friends** | `GET` | `/api/friends/search/` | `Content-Type: application/json`, `Authorization: token xxxxx` | Query parameter `?q={query}` (e.g., `?q=maddie`) | Search for users who are not current friends or in a pending request. |
+| **Send Friend Request** | `POST` | `/api/friends/requests/` | `Content-Type: application/json`, `Authorization: token xxxxx` | JSON object with `username` of the recipient | Send a friend request to a user. |
+| **List Pending Requests** | `GET` | `/api/friends/requests/` | `Content-Type: application/json`, `Authorization: token xxxxx` | None | Get a list of all pending friend requests received by the authenticated user. |
+| **Accept/Decline Friend Request** | `PATCH` | `/api/friends/requests/` | `Content-Type: application/json`, `Authorization: token xxxxx` | JSON object with `username` of the sender and `action` (either `"accept"` or `"decline"`) | Accept or decline a received friend request. |
+| **Create Resource** | `POST` | `/api/resources/` | `Content-Type: application/json`, `Authorization: token xxxxx` | JSON object with `name`, `type`, `url`, `public`, `description`, `provider`, `tags` | Create a new resource. |
+| **Get All Resources** | `GET` | `/api/resources/` | `Content-Type: application/json`, `Authorization: token xxxxx` | None | Get a list of all resources (user's private and all public resources). |
+| **Get Resource by ID** | `GET` | `/api/resources/{id}` | `Content-Type: application/json`, `Authorization: token xxxxx` | None (ID in URL path) | Get a specific resource by its ID. |
+| **Create Post** | `POST` | `/api/posts/` | `Content-Type: application/json`, `Authorization: token xxxxx` | JSON object with `title`, `body`, `emoji`, `status_message`, `public` | Create a new post. |
+| **Get All Posts** | `GET` | `/api/posts/` | `Content-Type: application/json`, `Authorization: token xxxxx` | None | Get a list of all posts (user's private and all public posts). |
+| **Get Post by ID** | `GET` | `/api/posts/{id}` | `Content-Type: application/json`, `Authorization: token xxxxx` | None (ID in URL path) | Get a specific post by its ID. |
+| **Create Message** | `POST` | `/api/messages/` | `Content-Type: application/json`, `Authorization: token xxxxx` | JSON object with `recipient` (ID) and `content` | Send a new direct message to a user. |
+| **Get All Messages** | `GET` | `/api/messages/` | `Content-Type: application/json`, `Authorization: token xxxxx` | None | Get a list of all messages involving the authenticated user. |
+| **Get Message by ID** | `GET` | `/api/messages/{id}` | `Content-Type: application/json`, `Authorization: token xxxxx` | None (ID in URL path) | Get a specific message by its ID. |
+| **Get Messages Between Users** | `GET` | `/api/messages/messages_between/` | `Authorization: token xxxxx` | Query parameter `?user_id={user_id}` | Get the message history between the authenticated user and another user ID. |
+| **Create Group** | `POST` | `/api/groups/` | `Content-Type: application/json`, `Authorization: token xxxxx` | JSON object with `name`, `description`, `avatarUrl` | Create a new public group. |
+| **Get All Groups** | `GET` | `/api/groups/` | `Authorization: token xxxxx` | None | Get a list of all public groups. |
+| **Get Group by ID** | `GET` | `/api/groups/{id}/` | `Authorization: token xxxxx` | None (ID in URL path) | Get a specific group by its ID. |
 
 ### Users
 
@@ -97,6 +115,129 @@ Authorization: token xxxxx
 { "city": "new city" }
 ```
 Note that in this case the json can be partial. The Username cannot be changed and the password cannot be changed here. 
+
+#### Get All Users
+To get a basic list of all users:
+```
+GET http://transconnectky/api/users/
+Content-Type: application/json 
+Authorization: token xxxxx
+```
+</details>
+</br>
+
+### Friends
+This section details how to manage friendship requests and search for new friends. A friendship requires mutual acceptance.
+
+<details>
+<summary>
+Friend Endpoints
+</summary>
+
+#### Search for New Friends Example
+Search for users who are not currently your friend and are not involved in a pending request.
+```
+GET http://transconnectky/api/friends/search/?q=maddie
+Content-Type: application/json 
+Authorization: token xxxxx
+```
+On Success you will get a list of users matching the query:
+```
+JSON
+
+[
+    {
+        "id": 2,
+        "username": "maddie",
+        "city": "Lexington",
+        "profile_pic": null
+    },
+    {
+        "id": 5,
+        "username": "maddiemay",
+        "city": "Covington",
+        "profile_pic": null
+    }
+]
+```
+
+#### Send Friend Request Example
+Send a friend request to a user by their username.
+```
+POST http://transconnectky/api/friends/requests/
+Content-Type: application/json 
+Authorization: token xxxxx
+
+{ "username": "maddie" }
+```
+On Success you will get a response:
+```
+JSON
+
+{
+    "detail": "Friend request sent to maddie."
+}
+```
+
+#### List Pending Requests Example
+Get a list of all pending friend requests you have received.
+```
+GET http://transconnectky/api/friends/requests/
+Content-Type: application/json 
+Authorization: token xxxxx
+```
+Example Success Response (assuming 'maddie' sent you a request):
+
+JSON
+```
+[
+    {
+        "id": 10,
+        "from_user": 2,
+        "to_user": 1,
+        "from_username": "maddie",
+        "to_username": "Kasey",
+        "status": "pending",
+        "created_at": "2025-09-25T14:00:00Z"
+    }
+]
+```
+
+#### Accept/Decline Request Example
+To accept or decline a request you received, use a PATCH request with the sender's username and the desired action.
+
+Accept Request
+```
+PATCH http://transconnectky/api/friends/requests/
+Content-Type: application/json 
+Authorization: token xxxxx
+
+{ 
+    "username": "maddie", 
+    "action": "accept" 
+}
+```
+Decline Request
+```
+PATCH http://transconnectky/api/friends/requests/
+Content-Type: application/json 
+Authorization: token xxxxx
+
+{ 
+    "username": "maddie", 
+    "action": "decline" 
+}
+```
+If accepted, the response will be:
+
+JSON
+```
+{
+    "detail": "Friend request from maddie accepted."
+}
+```
+If declined, the response will be a `204 No Content` status.
+
 </details>
 </br>
 
