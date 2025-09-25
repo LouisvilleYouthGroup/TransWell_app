@@ -11,9 +11,9 @@ Content-Type: application/json
 { "username": "Maddie", "password": "Pass1234!" }
 
 ### Get the User Profile information
-GET http://127.0.0.1:8000/api/profile/
+GET https://api.luxashome.com/api/profile/
 Content-Type: application/json 
-Authorization: token xxxxx
+Authorization: token 79abeae18b216cb54c04b5032ca373d4ef509434
 
 ### Update User Profile data only
 PATCH http://127.0.0.1:8000/api/profile/
@@ -23,9 +23,9 @@ Authorization: Token xxxxx
 { "status_message": "Testing" }
 
 ### Update User Profile with Image
-PATCH http://127.0.0.1:8000/api/profile/
+PATCH https://api.luxashome.com/api/profile/
 Content-Type: multipart/form-data; boundary=MfnBoundry
-Authorization: Token xxxxx
+Authorization: Token 79abeae18b216cb54c04b5032ca373d4ef509434
 
 --MfnBoundry
 Content-Disposition: form-data; name="profile_pic"; filename="LuxToken.png"
@@ -38,3 +38,30 @@ Content-Disposition: form-data; name="status_message"
 
 My new status with a picture!
 --MfnBoundry--
+
+### Get the all Profile information
+GET https://api.luxashome.com/api/users/
+Content-Type: application/json 
+Authorization: Token 79abeae18b216cb54c04b5032ca373d4ef509434
+
+### Get the all Profile information
+POST https://api.luxashome.com/api/friends/requests/
+Content-Type: application/json 
+Authorization: token 79abeae18b216cb54c04b5032ca373d4ef509434
+
+{ "username": "maddie" }
+
+### Get the all Profile information
+GET https://api.luxashome.com/api/friends/requests/
+Content-Type: application/json 
+Authorization: token 0c12ae0d159bdd154d80a8aead755e5a1c2afe80
+
+### Accept Friend Request
+PATCH https://api.luxashome.com/api/friends/requests/
+Content-Type: application/json 
+Authorization: token 0c12ae0d159bdd154d80a8aead755e5a1c2afe80
+
+{ 
+    "username": "pmaxwell", 
+    "action": "accept" 
+}

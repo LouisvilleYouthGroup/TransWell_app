@@ -1,4 +1,5 @@
 # myapp/views/friend_views.py 
+from django.utils import timezone
 from django.db.models import Q
 from rest_framework import generics, status
 from rest_framework.views import APIView 
@@ -6,6 +7,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from django.contrib.auth import get_user_model
 from ..serializers import FriendSerializer, FriendshipSerializer
+from ..models import Friendship
 
 User = get_user_model()
 

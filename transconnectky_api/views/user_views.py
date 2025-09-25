@@ -3,7 +3,7 @@ from rest_framework import status, generics
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
-from ..serializers import UserSerializer # Note the relative import
+from ..serializers import UserSerializer, BasicUserSerializer # Note the relative import
 from django.contrib.auth import get_user_model
 
 User = get_user_model()
@@ -45,8 +45,7 @@ class UserListView(generics.ListAPIView):
     Returns a list of all users with basic profile information.
     """
     # Use UserSerializer, which includes the friend list logic if you want all users' friends
-    # OR create a new BasicUserSerializer without the friends list for performance
-    serializer_class = UserSerializer 
+    serializer_class = BasicUserSerializer 
     
     # You might want to restrict this to authenticated users, or allow anyone to see the list
     permission_classes = [IsAuthenticated] 

@@ -3,6 +3,7 @@ from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from django.db import models
+from django.contrib.auth import get_user_model
 from ..models import Message
 from ..serializers import MessageSerializer
 
@@ -36,12 +37,12 @@ class MessageViewSet(
                 serializer.save(sender=self.request.user, recipient=recipient)
             except self.request.user.__class__.DoesNotExist:
                 return Response(
-                    {"recipient": "Recipient does not exist."}, 
+                    {"recipient": "Recipient does not exist."},
                     status=status.HTTP_400_BAD_REQUEST
                 )
         else:
             return Response(
-                {"recipient": "Invalid recipient ID."}, 
+                {"recipient": "Invalid recipient ID."},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
@@ -87,3 +88,24 @@ class MessageViewSet(
 
         serializer = self.get_serializer(queryset, many=True)
         return Response(serializer.data)
+
+    @action(detail=False, methods=['GET'])
+    def active_conversations(self, request):
+        """
+        Returns a list of users (username and id) the current user has active conversations with.
+        """
+        user = request.user
+
+        User = get_user_model() 
+
+        sent_to_users = Message.objects.filter(sender=user).values_list('recipient', flat=True)
+
+        received_from_users = Message.objects.filter(recipient=user).values_list('sender', flat=True)
+
+        all_conversation_user_ids = set(list(sent_to_users) + list(received_from_users))
+
+        if user.id in all_conversation_user_ids:
+            all_conversation_user_ids.remove(user.id)
+        conversation_users = User.objects.filter(id__in=all_conversation_user_ids).values('id', 'username').order_by('username')
+
+        return Response(list(conversation_users))

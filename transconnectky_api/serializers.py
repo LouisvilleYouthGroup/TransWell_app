@@ -131,21 +131,21 @@ class CommentSerializer(serializers.ModelSerializer):
     user = serializers.ReadOnlyField(source='user.username')
     post_name = serializers.CharField(source='post.name', read_only=True)
 
-    # Option 2: Allow setting group by ID (writable)
-    # This is often what you need for POST/PUT requests where you provide the group's ID.
-    post = serializers.PrimaryKeyRelatedField(queryset=Group.objects.all())
+    # Option 2: Allow setting comment by ID (writable)
+    # This is often what you need for POST/PUT requests where you provide the comment's ID.
+    post = serializers.PrimaryKeyRelatedField(queryset=Post.objects.all())
 
     class Meta:
         model = Comment
         fields = ('id', 'user', 'post', 'post_name', 'content', 'pub_date')
         # 'user' and 'pub_date' are set automatically by the view/model
-        # 'group_name' is read-only because it's a derived field
+        # 'post_name' is read-only because it's a derived field
         read_only_fields = ('user', 'pub_date' )
 
     def create(self, validated_data):
         # The 'user' field is automatically set to the requesting user in the view,
         # so we don't need to handle it here unless you want more complex logic.
-        # Ensure that the 'group' object is correctly passed if using PrimaryKeyRelatedField
+        # Ensure that the 'comment' object is correctly passed if using PrimaryKeyRelatedField
         return Comment.objects.create(**validated_data)
         
 class PostSerializer(serializers.ModelSerializer):

@@ -359,7 +359,7 @@ Authorization: token xxxxx
 
 #### Get Messages Between Users by user_id
 ```
-GET http://127.0.0.1:8000/api/messages/messages_between/?user_id={user_id}
+GET http://transconnectky/api/messages/messages_between/?user_id={user_id}
 Authorization: token xxxxx
 ```
 
@@ -394,6 +394,21 @@ Example output:
     "timestamp": "2025-09-15T19:25:41.081646-05:00",
     "is_read": true
   }
+]
+```
+
+#### Get Active Conversations Between Users
+```
+GET http://transconnectky/api/messages/active_conversations/
+Authorization: token xxxxx
+```
+
+Example output:
+``` json
+[
+    {"id": 2, "username": "alice"},
+    {"id": 5, "username": "bob"},
+    // ... more users
 ]
 ```
 
