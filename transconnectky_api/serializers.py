@@ -1,7 +1,7 @@
 # myapp/serializers.py
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
-from .models import Resource, Group, Post, Comment, Message, Friendship
+from .models import Resource, Group, Post, Comment, Message, PostImage, StatusImage, PostReport, CommentReport
 User = get_user_model()
 
 class UserRegisterSerializer(serializers.ModelSerializer):
@@ -232,4 +232,34 @@ class FriendshipSerializer(serializers.ModelSerializer):
     class Meta:
         model = Friendship
         fields = ('id', 'from_user', 'to_user', 'from_username', 'to_username', 'status', 'created_at')
+
         read_only_fields = ('from_user', 'status')
+
+class PostReportSerializer(serializers.ModelSerializer):
+    post_title = serializers.ReadOnlyField(source='post.title')
+    reporter_username = serializers.ReadOnlyField(source='reporter.username')
+
+    class Meta:
+        model = PostReport
+        fields = [
+            'id', 'post', 'post_title', 'reporter', 'reporter_username',
+            'reason', 'note', 'status', 'created_at', 'handled_by', 'handled_at'
+        ]
+        read_only_fields = ['reporter', 'status', 'created_at', 'handled_by', 'handled_at']
+
+
+class CommentReportSerializer(serializers.ModelSerializer):
+    comment_excerpt = serializers.SerializerMethodField()
+    reporter_username = serializers.ReadOnlyField(source='reporter.username')
+
+    class Meta:
+        model = CommentReport
+        fields = [
+            'id', 'comment', 'comment_excerpt', 'reporter', 'reporter_username',
+            'reason', 'note', 'status', 'created_at', 'handled_by', 'handled_at'
+        ]
+        read_only_fields = ['reporter', 'status', 'created_at', 'handled_by', 'handled_at']
+
+    def get_comment_excerpt(self, obj):
+        content = (obj.comment.content or "").strip()
+        return content[:80]
