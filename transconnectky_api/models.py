@@ -98,6 +98,15 @@ class Post(models.Model):
     feeling = models.CharField(max_length=128)
     pub_date = models.DateTimeField("date published", auto_now_add=True)  # auto_now_add for creation time
     public = models.BooleanField(default=False)  # Default to false for privacy
+    is_deleted = models.BooleanField(default=False)
+    deleted_at = models.DateTimeField(null=True, blank=True)
+    deleted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='posts_deleted'
+    )
 
     def __str__(self):
         return f"{self.title} ({self.user.username})"
@@ -139,6 +148,15 @@ class Comment(models.Model):
         blank=True,
         null=True,
         validators=[validate_image_file_size],
+    )
+    is_deleted = models.BooleanField(default=False)
+    deleted_at = models.DateTimeField(null=True, blank=True)
+    deleted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='comments_deleted'
     )
 
     def __str__(self):
