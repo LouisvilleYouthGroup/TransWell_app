@@ -27,6 +27,7 @@ class CustomUser(AbstractUser):
     city = models.CharField(max_length=200)
     status_message = models.CharField(max_length=128, blank=True, null=True)
     flair = models.CharField(max_length=200, blank=True, null=True)
+    is_moderator = models.BooleanField(default=False)
     profile_pic = models.ImageField(
         upload_to='post_images/',
         blank=True,
