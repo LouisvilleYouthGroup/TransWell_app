@@ -163,6 +163,67 @@ class Comment(models.Model):
         return f"{self.content} ({self.user.username})"
 
 
+# Reporting/flagging
+REPORT_REASON_CHOICES = [
+    ('spam', 'Spam'),
+    ('harassment', 'Harassment'),
+    ('hate', 'Hate speech'),
+    ('nudity', 'Nudity/sexual content'),
+    ('self-harm', 'Self-harm'),
+    ('other', 'Other'),
+]
+
+REPORT_STATUS_CHOICES = [
+    ('open', 'Open'),
+    ('resolved', 'Resolved'),
+    ('dismissed', 'Dismissed'),
+]
+
+
+class PostReport(models.Model):
+    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name='reports')
+    reporter = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='post_reports'
+    )
+    reason = models.CharField(max_length=32, choices=REPORT_REASON_CHOICES, default='other')
+    note = models.CharField(max_length=500, blank=True)
+    status = models.CharField(max_length=16, choices=REPORT_STATUS_CHOICES, default='open')
+    created_at = models.DateTimeField(auto_now_add=True)
+    handled_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True,
+        on_delete=models.SET_NULL, related_name='post_reports_handled'
+    )
+    handled_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        unique_together = ('post', 'reporter')
+
+    def __str__(self):
+        return f"Report(post={self.post_id}, by={self.reporter_id}, status={self.status})"
+
+
+class CommentReport(models.Model):
+    comment = models.ForeignKey(Comment, on_delete=models.CASCADE, related_name='reports')
+    reporter = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='comment_reports'
+    )
+    reason = models.CharField(max_length=32, choices=REPORT_REASON_CHOICES, default='other')
+    note = models.CharField(max_length=500, blank=True)
+    status = models.CharField(max_length=16, choices=REPORT_STATUS_CHOICES, default='open')
+    created_at = models.DateTimeField(auto_now_add=True)
+    handled_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True,
+        on_delete=models.SET_NULL, related_name='comment_reports_handled'
+    )
+    handled_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        unique_together = ('comment', 'reporter')
+
+    def __str__(self):
+        return f"Report(comment={self.comment_id}, by={self.reporter_id}, status={self.status})"
+
+
 class Reaction(models.Model):
     type = models.CharField(max_length=32)
     post = models.ForeignKey(Post, on_delete=models.CASCADE)
