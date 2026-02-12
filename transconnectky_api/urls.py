@@ -7,12 +7,9 @@ from rest_framework.routers import DefaultRouter
 router = DefaultRouter()
 router.register(r'resources', ResourceViewSet, basename='resource') # Register the ResourceViewSet
 router.register(r'posts', PostViewSet, basename='post') # Register the PostViewSet
-router.register(r'post-reports', PostReportViewSet, basename='post-report')
 router.register(r'comments', CommentViewSet, basename='comment')
 router.register(r'groups', GroupViewSet)
 router.register(r'messages', MessageViewSet, basename='message')
-router.register(r'comment-reports', CommentReportViewSet, basename='comment-report')
-
 
 urlpatterns = [
     # Custom routes
@@ -26,7 +23,4 @@ urlpatterns = [
     path('friends/requests/', FriendRequestAPIView.as_view(), name='friend-requests'),
     path('users/', UserListView.as_view(), name='user-list'),
     path('', include(router.urls)), # Include all router-generated URLs
-    path('api/', include(router.urls)),
-
-
 ]

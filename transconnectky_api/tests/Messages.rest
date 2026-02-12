@@ -31,10 +31,5 @@ Authorization: token xxxxx
 DELETE http://127.0.0.1:8000/api/messages/1/
 Authorization: token xxxxx
 
-### Active messages Between Users by id
-GET http://127.0.0.1:8000/api/messages/messages_between/?user_id=2
-Authorization: token xxxxx
-
-#### Get Active Conversations Between Users
-GET http://127.0.0.1:8000/api/messages/active_conversations/
+GET http://127.0.0.1:8000/api/messages/messages_between/?user_id=1
 Authorization: token xxxxx

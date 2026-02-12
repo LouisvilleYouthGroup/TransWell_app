@@ -1,5 +1,5 @@
 ### Get a list of all comments (Optional, for testing)
-GET http://127.0.0.1:8000/api/posts/
+GET http://127.0.0.1:8000/api/comments/
 Authorization: token xxxxx
 
 ### Create a new comment on a specific post (private by default, if 'public' field exists and is false)
@@ -9,9 +9,9 @@ Content-Type: application/json
 Authorization: token xxxxx
 
 {
-    "post": 1,
+    "post": [POST_ID],
     "content": "This is a great post! I really enjoyed reading it.",
-    "public": true
+    "public": false
 }
 
 ### Create another comment on a specific post (public)
