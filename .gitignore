@@ -218,3 +218,6 @@ __marimo__/
 # Misc
 post_images/
 polls
+postgres_data/
+media_data/
+staticfiles/
