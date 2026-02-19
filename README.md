@@ -1,19 +1,67 @@
 # Purpose
 
-This is an API application made to use with Trans Connect KY app. This is the backend of that app and provides JSON back to the app. 
+This is the backend API for the **Trans Connect KY** application. It serves as a RESTful interface, providing JSON data to the frontend mobile or web app.
 
 # Installation
-## Local
-Manually install the dependencies listed in requirements.txt and run the application with the command `python manage.py runserver` This is for dev only.
-## Docker
-In transconnectky_app/settings.py switched the commended out sections of the following variables: ALLOWED_HOSTS, DEBUG, SECRET_KEY.
 
-create a local .env in the same directory as the Dockerfile and docker-compose.yml with the following:
+## Local (Development)
+
+For local development, it is highly recommended to use a Python virtual environment (`venv`) to isolate dependencies.
+
+1. **Clone the repository and enter the directory**:
+    
+    Bash
+
+    ```
+    git clone <repo-url>
+    cd transconnectky_app
+    ```
+    
+2. **Create a virtual environment**:
+    
+    - **Windows**: `python -m venv venv`
+    - **macOS/Linux**: `python3 -m venv venv`
+        
+3. **Activate the virtual environment**:
+    
+    - **Windows**: `.\venv\Scripts\activate`
+    - **macOS/Linux**: `source venv/bin/activate`
+        
+4. **Install dependencies**:
+    
+    Bash
+    
+    ```
+    pip install -r requirements.txt
+    ```
+    
+5. **Run migrations and start the server**:
+    
+    Bash
+    
+    ```
+    python manage.py migrate
+    python manage.py runserver
+    ```
+    
+    _Access the dev API at `http://127.0.0.1:8000/`._
+    
+
+## Docker
+
+The project uses a containerized architecture with **Django (Gunicorn)**, **Postgres**, and **Nginx**. In `settings.py`, ensure you have toggled the variables for `ALLOWED_HOSTS`, `DEBUG`, and `SECRET_KEY` as needed for your environment.
+
+### 1. Environment Configuration
+
+Create a `.env` file in the project root. This file is ignored by git but required by Docker:
+
+Code snippet
+
 ```
 DJANGO_SECRET_KEY=your_secret_key
 DEBUG=True
 DJANGO_LOGLEVEL=info
-DJANGO_ALLOWED_HOSTS=localhost
+DJANGO_ALLOWED_HOSTS=localhost,api.transconnect.art,nginx,web
 DATABASE_ENGINE=postgresql_psycopg2
 DATABASE_NAME=dockerdjango
 DATABASE_USERNAME=dbuser
@@ -21,7 +69,41 @@ DATABASE_PASSWORD=whatabadpassword
 DATABASE_HOST=db
 DATABASE_PORT=5432
 ```
-This can be used for dev or prod base don the settings. 
+
+### 2. Running the Containers
+
+We use separate compose files located in the `docker-compose/` directory deplending on server needs.
+Simply copy the version you want to the project base folder and run the deploy.sh script. 
+
+Bash
+
+```
+cp docker-compose/{env}-docker-compose.yml ./docker-compose.yml
+./deploy.sh
+```
+
+> **Note:** Ensure the `traefik_default` external network exists (`docker network create traefik_default`) before running the production command.
+
+### 3. Management Commands
+
+To initialize the database or collect static files while the containers are running:
+
+Bash
+
+```
+# Run migrations
+docker-compose -f docker-compose/prod-docker-compose.yml exec web python manage.py migrate
+
+# Collect static files
+docker-compose -f docker-compose/prod-docker-compose.yml exec web python manage.py collectstatic --noinput
+```
+
+# Architecture Details
+
+- **Reverse Proxy**: Traefik (Prod) handles SSL; Nginx serves static/media files.
+- **Volumes**:
+    - `./staticfiles` and `./media_data` are shared between Django and Nginx for serving assets.
+    - `./postgres_data` ensures database persistence on the host machine.
 
 # Useage
 
