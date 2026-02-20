@@ -163,3 +163,21 @@ class Friendship(models.Model):
 
     def __str__(self):
         return f"{self.from_user.username} to {self.to_user.username} - {self.status}"
+
+class Pin(models.Model):
+    user = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='pins')
+    title = models.CharField(max_length=200)
+    descriptionMd = models.TextField(blank=True, null=True)
+    status = models.CharField(max_length=50) # e.g., 'active', 'hidden'
+    password = models.CharField(max_length=128) # In a real app, this would be hashed
+    lat = models.FloatField(null=True, blank=True)
+    lng = models.FloatField(null=True, blank=True)
+    createdAt = models.DateTimeField(auto_now_add=True)
+    updatedAt = models.DateTimeField(auto_now=True)
+    public = models.BooleanField(default=False) # To control visibility similar to posts and resources
+
+    def __str__(self):
+        return f"{self.title} by {self.user.username}"
+
+    class Meta:
+        ordering = ['-createdAt']

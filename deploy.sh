@@ -25,4 +25,9 @@ docker compose exec web python manage.py migrate --noinput
 echo "--- Collecting static files ---"
 docker compose exec web python manage.py collectstatic --noinput
 
+# 5. Seed Data Groups, Tags, and Resrouces. 
+docker compose exec web python manage.py loaddata groups
+docker compose exec web python manage.py loaddata tags
+docker-compose exec web python manage.py seed_resources
+
 echo "--- Deployment Complete! ---"

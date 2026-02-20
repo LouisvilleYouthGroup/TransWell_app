@@ -33,3 +33,15 @@ class PostViewSet(viewsets.ModelViewSet):
         Automatically set the user for a new resource.
         """
         serializer.save(user=self.request.user)
+
+class UserPostsViewSet(viewsets.ReadOnlyModelViewSet):
+    serializer_class = PostSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        """
+        This view should return a list of all the posts
+        for the currently authenticated user.
+        """
+        user = self.request.user
+        return Post.objects.filter(user=user).prefetch_related('comments')

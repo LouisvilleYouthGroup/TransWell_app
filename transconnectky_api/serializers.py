@@ -1,7 +1,7 @@
 # myapp/serializers.py
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
-from .models import Resource, Group, Post, Comment, Message, Friendship
+from .models import Resource, Group, Post, Comment, Message, Friendship, Pin
 User = get_user_model()
 
 class UserRegisterSerializer(serializers.ModelSerializer):
@@ -235,3 +235,11 @@ class FriendshipSerializer(serializers.ModelSerializer):
         model = Friendship
         fields = ('id', 'from_user', 'to_user', 'from_username', 'from_user_pic', 'to_username', 'to_user_pic', 'status', 'created_at')
         read_only_fields = ('from_user', 'status')
+
+class PinSerializer(serializers.ModelSerializer):
+    user = serializers.ReadOnlyField(source='user.username')
+
+    class Meta:
+        model = Pin
+        fields = ('id', 'user', 'title', 'descriptionMd', 'status', 'password', 'lat', 'lng', 'createdAt', 'updatedAt', 'public')
+        read_only_fields = ('user', 'createdAt', 'updatedAt')
