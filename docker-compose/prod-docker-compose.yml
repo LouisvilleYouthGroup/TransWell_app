@@ -10,9 +10,14 @@ services:
     networks:
       - django_network
 
+  redis:
+    image: redis:7-alpine
+    networks:
+      - django_network
+
   web:
     build: .
-    command: gunicorn transconnectky_app.wsgi:application --bind 0.0.0.0:8000
+    command: daphne -b 0.0.0.0 -p 8000 transconnectky_app.asgi:application
     volumes:
       - .:/app
       - /srv/docker/transconnectky/media:/app/media

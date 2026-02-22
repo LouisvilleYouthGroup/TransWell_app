@@ -3,6 +3,7 @@ from django.urls import path, include
 from .views import UserSignUpView, UserLoginView, UserLogoutView, TestTokenView, UserUpdateView, ResourceViewSet, PostViewSet, UserPostsViewSet, CommentViewSet, GroupViewSet, MessageViewSet, UserSearchAPIView, FriendRequestAPIView, UserListView, PinViewSet
 from rest_framework.authtoken.views import obtain_auth_token # DRF's built-in login
 from rest_framework.routers import DefaultRouter
+from . import consumers
 
 router = DefaultRouter()
 router.register(r'resources', ResourceViewSet, basename='resource') # Register the ResourceViewSet
