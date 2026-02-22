@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Post, Resource, Group, FeaturedPost, Comment, Reaction, Message, Friendship
+from .models import Post, Resource, Group, FeaturedPost, Comment, Reaction, Message, Friendship, Pin
 from django.contrib.auth import get_user_model
 User = get_user_model()
 
@@ -22,3 +22,4 @@ admin.site.register(Comment)
 admin.site.register(Reaction)
 admin.site.register(Message)
 admin.site.register(Friendship)
+admin.site.register(Pin)
