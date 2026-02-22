@@ -35,6 +35,21 @@ class MessageViewSet(
             try:
                 recipient = self.request.user.__class__.objects.get(id=recipient_id)
                 serializer.save(sender=self.request.user, recipient=recipient)
+
+                # Trigger WebSocket Notification
+                channel_layer = get_channel_layer()
+                async_to_sync(channel_layer.group_send)(
+                    f"user_{recipient.id}", # Target the recipient's group
+                    {
+                        "type": "send_notification",
+                        "content": {
+                            "type": "new_message",
+                            "message_id": message.id,
+                            "sender_username": self.request.user.username,
+                            "content": message.content[:50] # Snippet
+                        }
+                    }
+                )
             except self.request.user.__class__.DoesNotExist:
                 return Response(
                     {"recipient": "Recipient does not exist."},
