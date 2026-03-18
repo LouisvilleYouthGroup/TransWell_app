@@ -38,6 +38,7 @@ services:
       - CSRF_TRUSTED_ORIGINS=${CSRF_TRUSTED_ORIGINS}
     depends_on:
       - db
+      - redis
     networks:
       - django_network
 
@@ -51,14 +52,24 @@ services:
     depends_on:
       - web
     networks:
-      - django_network      # To talk to the 'web' service
-      - traefik_default     # To be seen by Traefik
+      - django_network
+      - traefik_default
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.transconnect.rule=Host(`api.transconnect.art`)"
-      - "traefik.http.routers.transconnect.entrypoints=websecure"
-      - "traefik.http.routers.transconnect.tls.certresolver=myresolver"
-      # IMPORTANT: Tell Traefik which network to use to reach this container
+
+      # --- HTTPS router (primary) ---
+      - "traefik.http.routers.transconnect-secure.rule=Host(`api.transconnect.art`)"
+      - "traefik.http.routers.transconnect-secure.entrypoints=websecure"
+      - "traefik.http.routers.transconnect-secure.tls=true"
+      - "traefik.http.routers.transconnect-secure.tls.certresolver=myresolver"
+
+      # --- HTTP router (redirect to HTTPS) ---
+      - "traefik.http.routers.transconnect-http.rule=Host(`api.transconnect.art`)"
+      - "traefik.http.routers.transconnect-http.entrypoints=web"
+      - "traefik.http.routers.transconnect-http.middlewares=redirect-https"
+      - "traefik.http.middlewares.redirect-https.redirectscheme.scheme=https"
+
+      # --- Tell Traefik which network and port to use ---
       - "traefik.docker.network=traefik_default"
       - "traefik.http.services.transconnect.loadbalancer.server.port=80"
 
