@@ -181,3 +181,370 @@ class Pin(models.Model):
 
     class Meta:
         ordering = ['-createdAt']
+
+
+# ---------------------------------------------------------------------------
+# Time Bank + Marketplace Models
+# ---------------------------------------------------------------------------
+
+class ServiceListing(models.Model):
+    """Marketplace listing: an offer or request for service exchange."""
+    TYPE_CHOICES = [
+        ('offer', 'Offer'),
+        ('request', 'Request'),
+    ]
+    RATE_MODE_CHOICES = [
+        ('fixed', 'Fixed'),
+        ('hourly', 'Hourly'),
+    ]
+    STATUS_CHOICES = [
+        ('open', 'Open'),
+        ('matched', 'Matched'),
+        ('in_progress', 'In Progress'),
+        ('completed', 'Completed'),
+        ('cancelled', 'Cancelled'),
+    ]
+
+    creator = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='service_listings',
+    )
+    type = models.CharField(max_length=10, choices=TYPE_CHOICES)
+    title = models.CharField(max_length=200)
+    description = models.TextField(blank=True)
+    category = models.CharField(max_length=100, blank=True)
+    estimated_minutes = models.PositiveIntegerField(
+        help_text="Estimated duration in minutes."
+    )
+    rate_mode = models.CharField(
+        max_length=10,
+        choices=RATE_MODE_CHOICES,
+        default='fixed',
+    )
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='open')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.get_type_display()}: {self.title} ({self.creator.username})"
+
+
+class ServiceExchange(models.Model):
+    """A matched exchange between provider and receiver."""
+    COMPLETION_STATE_CHOICES = [
+        ('pending_confirmation', 'Pending Confirmation'),
+        ('provider_confirmed', 'Provider Confirmed'),
+        ('receiver_confirmed', 'Receiver Confirmed'),
+        ('approved', 'Approved'),
+        ('disputed', 'Disputed'),
+    ]
+
+    listing = models.ForeignKey(
+        ServiceListing,
+        on_delete=models.CASCADE,
+        related_name='exchanges',
+    )
+    provider = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='exchanges_as_provider',
+    )
+    receiver = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='exchanges_as_receiver',
+    )
+    agreed_minutes = models.PositiveIntegerField()
+    actual_minutes = models.PositiveIntegerField(null=True, blank=True)
+    started_at = models.DateTimeField(null=True, blank=True)
+    ended_at = models.DateTimeField(null=True, blank=True)
+    completion_state = models.CharField(
+        max_length=25,
+        choices=COMPLETION_STATE_CHOICES,
+        default='pending_confirmation',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return (
+            f"Exchange #{self.pk}: {self.provider.username} → "
+            f"{self.receiver.username} ({self.listing.title})"
+        )
+
+
+class TimeWallet(models.Model):
+    """Per-user time-credit wallet."""
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='time_wallet',
+    )
+    balance_minutes = models.IntegerField(default=0)
+    pending_minutes = models.IntegerField(default=0)
+    lifetime_earned_minutes = models.PositiveIntegerField(default=0)
+    lifetime_spent_minutes = models.PositiveIntegerField(default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Wallet({self.user.username}): {self.balance_minutes} min"
+
+
+class TimeTransaction(models.Model):
+    """Double-entry ledger row for time credits."""
+    DIRECTION_CHOICES = [
+        ('credit', 'Credit'),
+        ('debit', 'Debit'),
+    ]
+    STATUS_CHOICES = [
+        ('pending', 'Pending'),
+        ('posted', 'Posted'),
+        ('reversed', 'Reversed'),
+    ]
+    REASON_CHOICES = [
+        ('service_completion', 'Service Completion'),
+        ('adjustment', 'Adjustment'),
+        ('dispute_resolution', 'Dispute Resolution'),
+        ('bonus', 'Bonus'),
+        ('transfer', 'Transfer'),
+    ]
+
+    exchange = models.ForeignKey(
+        ServiceExchange,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='transactions',
+    )
+    wallet = models.ForeignKey(
+        TimeWallet,
+        on_delete=models.CASCADE,
+        related_name='transactions',
+    )
+    direction = models.CharField(max_length=6, choices=DIRECTION_CHOICES)
+    minutes = models.PositiveIntegerField()
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='pending')
+    reason = models.CharField(max_length=25, choices=REASON_CHOICES, default='service_completion')
+    note = models.TextField(blank=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='time_transactions_created',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return (
+            f"{self.get_direction_display()} {self.minutes}min → "
+            f"{self.wallet.user.username} ({self.get_status_display()})"
+        )
+
+
+class Dispute(models.Model):
+    """Dispute raised on a service exchange."""
+    STATUS_CHOICES = [
+        ('open', 'Open'),
+        ('under_review', 'Under Review'),
+        ('resolved', 'Resolved'),
+        ('rejected', 'Rejected'),
+    ]
+    REASON_CHOICES = [
+        ('incomplete_service', 'Incomplete Service'),
+        ('no_show', 'No Show'),
+        ('time_disagreement', 'Time Disagreement'),
+        ('quality', 'Quality Issue'),
+        ('other', 'Other'),
+    ]
+
+    exchange = models.ForeignKey(
+        ServiceExchange,
+        on_delete=models.CASCADE,
+        related_name='disputes',
+    )
+    raised_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='disputes_raised',
+    )
+    reason_code = models.CharField(max_length=25, choices=REASON_CHOICES)
+    notes = models.TextField(blank=True)
+    status = models.CharField(max_length=15, choices=STATUS_CHOICES, default='open')
+    resolution_note = models.TextField(blank=True)
+    resolved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='disputes_resolved',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"Dispute #{self.pk} on Exchange #{self.exchange_id} ({self.get_status_display()})"
+
+
+# ---------------------------------------------------------------------------
+# Chat Subscription + Feed Event Models
+# ---------------------------------------------------------------------------
+
+class ChatSubscription(models.Model):
+    """Tracks a user's subscription to a Group (chat) for home-feed propagation."""
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='chat_subscriptions',
+    )
+    group = models.ForeignKey(
+        'Group',
+        on_delete=models.CASCADE,
+        related_name='subscriptions',
+    )
+    muted = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('user', 'group')
+        indexes = [
+            models.Index(fields=['user', 'group']),
+        ]
+
+    def __str__(self):
+        return f"{self.user.username} → {self.group.name}"
+
+
+class FeedEvent(models.Model):
+    """Denormalized feed item generated when subscribed-chat activity occurs."""
+    EVENT_TYPE_CHOICES = [
+        ('chat_post_created', 'Chat Post Created'),
+        ('chat_post_commented', 'Chat Post Commented'),
+    ]
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='feed_events',
+        help_text="The user whose feed this event belongs to.",
+    )
+    type = models.CharField(max_length=25, choices=EVENT_TYPE_CHOICES)
+    group = models.ForeignKey(
+        'Group',
+        on_delete=models.CASCADE,
+        related_name='feed_events',
+    )
+    post = models.ForeignKey(
+        'Post',
+        on_delete=models.CASCADE,
+        related_name='feed_events',
+    )
+    comment = models.ForeignKey(
+        'Comment',
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name='feed_events',
+    )
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='feed_events_caused',
+        help_text="The user who performed the action.",
+    )
+    activity_timestamp = models.DateTimeField(
+        help_text="Timestamp of the underlying action (post/comment creation).",
+    )
+    is_read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-activity_timestamp', '-id']
+        indexes = [
+            models.Index(fields=['user', '-created_at']),
+            models.Index(fields=['user', 'type', 'post', 'comment']),
+        ]
+        # Idempotency: prevent duplicate events for the same action
+        unique_together = ('user', 'type', 'post', 'comment')
+
+    def __str__(self):
+        return f"FeedEvent({self.get_type_display()}) for {self.user.username}"
+
+
+# ---------------------------------------------------------------------------
+# Admin Notifications
+# ---------------------------------------------------------------------------
+
+class Notification(models.Model):
+    """A notification composed by an admin and sent to targeted users."""
+    AUDIENCE_CHOICES = [
+        ('all', 'All Users'),
+        ('user', 'Regular Users'),
+        ('org', 'Organizations'),
+        ('admin', 'Admins'),
+        ('custom', 'Custom List'),
+    ]
+    PRIORITY_CHOICES = [
+        ('low', 'Low'),
+        ('normal', 'Normal'),
+        ('high', 'High'),
+    ]
+
+    title = models.CharField(max_length=200)
+    body = models.TextField()
+    audience = models.CharField(max_length=10, choices=AUDIENCE_CHOICES, default='all')
+    priority = models.CharField(max_length=10, choices=PRIORITY_CHOICES, default='normal')
+    sender = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name='sent_notifications',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"Notification: {self.title} ({self.get_audience_display()})"
+
+
+class UserNotification(models.Model):
+    """Per-user delivery record for a notification."""
+    notification = models.ForeignKey(
+        Notification,
+        on_delete=models.CASCADE,
+        related_name='deliveries',
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='notifications',
+    )
+    is_read = models.BooleanField(default=False)
+    read_at = models.DateTimeField(null=True, blank=True)
+    delivered_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-delivered_at']
+        unique_together = ('notification', 'user')
+        indexes = [
+            models.Index(fields=['user', '-delivered_at']),
+            models.Index(fields=['user', 'is_read']),
+        ]
+
+    def __str__(self):
+        return f"{self.notification.title} → {self.user.username}"

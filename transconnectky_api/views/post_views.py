@@ -5,6 +5,7 @@ from django.db.models import Q
 from ..serializers import PostSerializer
 from ..models import Post
 from ..permissions import IsOwnerOrReadOnlyPublic
+from ..feed_service import generate_post_feed_events
 
 class PostViewSet(viewsets.ModelViewSet):
     serializer_class = PostSerializer
@@ -30,9 +31,10 @@ class PostViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         """
-        Automatically set the user for a new resource.
+        Automatically set the user for a new resource and fan out feed events.
         """
-        serializer.save(user=self.request.user)
+        post = serializer.save(user=self.request.user)
+        generate_post_feed_events(post)
 
 class UserPostsViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = PostSerializer

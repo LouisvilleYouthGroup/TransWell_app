@@ -1,7 +1,12 @@
 # myapp/serializers.py
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
-from .models import Resource, Group, Post, Comment, Message, Friendship, Pin
+from .models import (
+    Resource, Group, Post, Comment, Message, Friendship, Pin,
+    ServiceListing, ServiceExchange, TimeWallet, TimeTransaction, Dispute,
+    ChatSubscription, FeedEvent,
+    Notification, UserNotification,
+)
 User = get_user_model()
 
 class UserRegisterSerializer(serializers.ModelSerializer):
@@ -243,3 +248,257 @@ class PinSerializer(serializers.ModelSerializer):
         model = Pin
         fields = ('id', 'user', 'title', 'descriptionMd', 'status', 'password', 'lat', 'lng', 'createdAt', 'updatedAt', 'public')
         read_only_fields = ('user', 'createdAt', 'updatedAt')
+
+
+# ---------------------------------------------------------------------------
+# Time Bank + Marketplace Serializers
+# ---------------------------------------------------------------------------
+
+class ServiceListingSerializer(serializers.ModelSerializer):
+    creator_username = serializers.ReadOnlyField(source='creator.username')
+
+    class Meta:
+        model = ServiceListing
+        fields = (
+            'id', 'creator', 'creator_username', 'type', 'title',
+            'description', 'category', 'estimated_minutes', 'rate_mode',
+            'status', 'created_at', 'updated_at',
+        )
+        read_only_fields = ('creator', 'status', 'created_at', 'updated_at')
+
+
+class ServiceExchangeSerializer(serializers.ModelSerializer):
+    provider_username = serializers.ReadOnlyField(source='provider.username')
+    receiver_username = serializers.ReadOnlyField(source='receiver.username')
+    listing_title = serializers.ReadOnlyField(source='listing.title')
+
+    class Meta:
+        model = ServiceExchange
+        fields = (
+            'id', 'listing', 'listing_title',
+            'provider', 'provider_username',
+            'receiver', 'receiver_username',
+            'agreed_minutes', 'actual_minutes',
+            'started_at', 'ended_at',
+            'completion_state', 'created_at', 'updated_at',
+        )
+        read_only_fields = (
+            'provider', 'receiver', 'listing',
+            'started_at', 'ended_at',
+            'completion_state', 'created_at', 'updated_at',
+        )
+
+
+class TimeWalletSerializer(serializers.ModelSerializer):
+    username = serializers.ReadOnlyField(source='user.username')
+
+    class Meta:
+        model = TimeWallet
+        fields = (
+            'id', 'username', 'balance_minutes', 'pending_minutes',
+            'lifetime_earned_minutes', 'lifetime_spent_minutes',
+            'updated_at',
+        )
+        read_only_fields = fields
+
+
+class TimeTransactionSerializer(serializers.ModelSerializer):
+    wallet_username = serializers.ReadOnlyField(source='wallet.user.username')
+    created_by_username = serializers.ReadOnlyField(source='created_by.username')
+
+    class Meta:
+        model = TimeTransaction
+        fields = (
+            'id', 'exchange', 'wallet', 'wallet_username',
+            'direction', 'minutes', 'status', 'reason', 'note',
+            'created_by', 'created_by_username', 'created_at',
+        )
+        read_only_fields = fields
+
+
+class DisputeSerializer(serializers.ModelSerializer):
+    raised_by_username = serializers.ReadOnlyField(source='raised_by.username')
+    resolved_by_username = serializers.ReadOnlyField(source='resolved_by.username')
+
+    class Meta:
+        model = Dispute
+        fields = (
+            'id', 'exchange', 'raised_by', 'raised_by_username',
+            'reason_code', 'notes', 'status',
+            'resolution_note', 'resolved_by', 'resolved_by_username',
+            'created_at', 'updated_at',
+        )
+        read_only_fields = (
+            'raised_by', 'status', 'resolution_note',
+            'resolved_by', 'created_at', 'updated_at',
+        )
+
+
+class DisputeResolveSerializer(serializers.Serializer):
+    """Used by admins to resolve a dispute."""
+    status = serializers.ChoiceField(choices=['resolved', 'rejected'])
+    resolution_note = serializers.CharField(required=False, allow_blank=True, default='')
+    adjust_minutes = serializers.IntegerField(
+        required=False, default=0,
+        help_text="Positive = credit provider / debit receiver; negative = reverse.",
+    )
+
+
+class AdminAdjustSerializer(serializers.Serializer):
+    """Admin manual wallet adjustment."""
+    user_id = serializers.IntegerField()
+    minutes = serializers.IntegerField()
+    direction = serializers.ChoiceField(choices=['credit', 'debit'])
+    reason = serializers.CharField(max_length=255)
+
+
+class TransferSerializer(serializers.Serializer):
+    """Peer-to-peer time gift."""
+    recipient_id = serializers.IntegerField()
+    minutes = serializers.IntegerField(min_value=1)
+
+
+# ---------------------------------------------------------------------------
+# Chat Subscription + Feed Serializers
+# ---------------------------------------------------------------------------
+
+class ChatSubscriptionSerializer(serializers.ModelSerializer):
+    username = serializers.ReadOnlyField(source='user.username')
+    group_name = serializers.ReadOnlyField(source='group.name')
+    group_avatar = serializers.ReadOnlyField(source='group.avatarUrl')
+
+    class Meta:
+        model = ChatSubscription
+        fields = (
+            'id', 'user', 'username',
+            'group', 'group_name', 'group_avatar',
+            'muted', 'created_at',
+        )
+        read_only_fields = ('user', 'created_at')
+
+
+class FeedEventSerializer(serializers.ModelSerializer):
+    # Actor info
+    actor_username = serializers.ReadOnlyField(source='actor.username')
+    actor_profile_pic = serializers.ImageField(source='actor.profile_pic', read_only=True)
+
+    # Group summary
+    group_name = serializers.ReadOnlyField(source='group.name')
+
+    # Post summary
+    post_title = serializers.ReadOnlyField(source='post.title')
+    post_body = serializers.ReadOnlyField(source='post.body')
+    post_author = serializers.ReadOnlyField(source='post.user.username')
+
+    # Comment summary (nullable)
+    comment_content = serializers.ReadOnlyField(source='comment.content')
+    comment_author = serializers.SerializerMethodField()
+
+    class Meta:
+        model = FeedEvent
+        fields = (
+            'id', 'type', 'activity_timestamp', 'is_read', 'created_at',
+            # group
+            'group', 'group_name',
+            # post
+            'post', 'post_title', 'post_body', 'post_author',
+            # comment
+            'comment', 'comment_content', 'comment_author',
+            # actor
+            'actor', 'actor_username', 'actor_profile_pic',
+        )
+        read_only_fields = fields
+
+    def get_comment_author(self, obj):
+        if obj.comment:
+            return obj.comment.user.username
+        return None
+
+
+# ---------------------------------------------------------------------------
+# Notification Serializers
+# ---------------------------------------------------------------------------
+
+class NotificationCreateSerializer(serializers.ModelSerializer):
+    """Used by admins to compose and send a notification."""
+    recipient_ids = serializers.ListField(
+        child=serializers.IntegerField(),
+        required=False,
+        help_text="Required when audience is 'custom'. List of user IDs to notify.",
+    )
+    recipient_count = serializers.SerializerMethodField(read_only=True)
+
+    class Meta:
+        model = Notification
+        fields = (
+            'id', 'title', 'body', 'audience', 'priority',
+            'recipient_ids', 'recipient_count', 'created_at',
+        )
+        read_only_fields = ('id', 'created_at')
+
+    def get_recipient_count(self, obj):
+        return obj.deliveries.count()
+
+    def validate(self, data):
+        audience = data.get('audience', 'all')
+        recipient_ids = data.get('recipient_ids', [])
+        if audience == 'custom' and not recipient_ids:
+            raise serializers.ValidationError({
+                'recipient_ids': 'You must provide recipient IDs when audience is "custom".'
+            })
+        return data
+
+
+class NotificationDetailSerializer(serializers.ModelSerializer):
+    """Read-only detail view for admins reviewing sent notifications."""
+    sender_username = serializers.ReadOnlyField(source='sender.username')
+    recipient_count = serializers.SerializerMethodField()
+    read_count = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Notification
+        fields = (
+            'id', 'title', 'body', 'audience', 'priority',
+            'sender', 'sender_username',
+            'recipient_count', 'read_count', 'created_at',
+        )
+        read_only_fields = fields
+
+    def get_recipient_count(self, obj):
+        return obj.deliveries.count()
+
+    def get_read_count(self, obj):
+        return obj.deliveries.filter(is_read=True).count()
+
+
+class UserNotificationSerializer(serializers.ModelSerializer):
+    """Notification as seen by a regular user."""
+    title = serializers.ReadOnlyField(source='notification.title')
+    body = serializers.ReadOnlyField(source='notification.body')
+    priority = serializers.ReadOnlyField(source='notification.priority')
+    sender_username = serializers.SerializerMethodField()
+
+    class Meta:
+        model = UserNotification
+        fields = (
+            'id', 'title', 'body', 'priority',
+            'sender_username', 'is_read', 'read_at', 'delivered_at',
+        )
+        read_only_fields = (
+            'id', 'title', 'body', 'priority',
+            'sender_username', 'read_at', 'delivered_at',
+        )
+
+    def get_sender_username(self, obj):
+        sender = obj.notification.sender
+        return sender.username if sender else None
+
+
+class AudiencePreviewSerializer(serializers.Serializer):
+    """Preview how many users match a given audience filter."""
+    audience = serializers.ChoiceField(choices=Notification.AUDIENCE_CHOICES)
+    recipient_ids = serializers.ListField(
+        child=serializers.IntegerField(), required=False, default=[],
+    )
+    count = serializers.IntegerField(read_only=True)
+    users = serializers.ListField(read_only=True)

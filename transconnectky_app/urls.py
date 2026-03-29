@@ -17,11 +17,13 @@ from django.contrib import admin
 from django.urls import include, path, path
 from django.conf import settings
 from django.conf.urls.static import static
+from transconnectky_api.views.feedback_views import feedback_view
 
 urlpatterns = [
     path("api/", include("transconnectky_api.urls")),
     path('admin/', admin.site.urls),
     path('api-auth/', include('rest_framework.urls', namespace='rest_framework')),
+    path('feedback/', feedback_view, name='feedback'),
 ]
 
 if settings.DEBUG:

@@ -221,4 +221,4 @@ polls
 postgres_data/
 media_data/
 staticfiles/
-docker-compose.yml
+docker-compose.yml.env
