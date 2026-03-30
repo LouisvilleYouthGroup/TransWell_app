@@ -1,5 +1,5 @@
 """
-ASGI config for transconnectky_app project.
+ASGI config for TransWell API project.
 
 It exposes the ASGI callable as a module-level variable named ``application``.
 

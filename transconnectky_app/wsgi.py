@@ -1,5 +1,5 @@
 """
-WSGI config for transconnectky_app project.
+WSGI config for TransWell API project.
 
 It exposes the WSGI callable as a module-level variable named ``application``.
 

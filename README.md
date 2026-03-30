@@ -1,6 +1,6 @@
 # Purpose
 
-This is the backend API for the **Trans Connect KY** application. It serves as a RESTful interface, providing JSON data to the frontend mobile or web app.
+This is the backend API for the **TransWell** application. It serves as a RESTful interface, providing JSON data to the frontend mobile or web app.
 
 # Installation
 
@@ -14,7 +14,7 @@ For local development, it is highly recommended to use a Python virtual environm
 
     ```
     git clone <repo-url>
-    cd transconnectky_app
+    cd TransWell_api
     ```
     
 2. **Create a virtual environment**:
@@ -49,7 +49,7 @@ For local development, it is highly recommended to use a Python virtual environm
 
 ## Docker
 
-The project uses a containerized architecture with **Django (Gunicorn)**, **Postgres**, and **Nginx**. In `settings.py`, ensure you have toggled the variables for `ALLOWED_HOSTS`, `DEBUG`, and `SECRET_KEY` as needed for your environment.
+The project uses a containerized architecture with **Django (Daphne/ASGI)**, **Postgres**, **Redis**, and **Nginx**. In `settings.py`, ensure you have toggled the variables for `ALLOWED_HOSTS`, `DEBUG`, and `SECRET_KEY` as needed for your environment.
 
 ### 1. Environment Configuration
 
@@ -72,7 +72,7 @@ DATABASE_PORT=5432
 
 ### 2. Running the Containers
 
-We use separate compose files located in the `docker-compose/` directory deplending on server needs.
+We use separate compose files located in the `docker-compose/` directory depending on server needs.
 Simply copy the version you want to the project base folder and run the deploy.sh script. 
 
 Bash
@@ -92,10 +92,10 @@ Bash
 
 ```
 # Run migrations
-docker-compose -f docker-compose/prod-docker-compose.yml exec web python manage.py migrate
+docker compose -f docker-compose/prod-docker-compose.yml exec web python manage.py migrate
 
 # Collect static files
-docker-compose -f docker-compose/prod-docker-compose.yml exec web python manage.py collectstatic --noinput
+docker compose -f docker-compose/prod-docker-compose.yml exec web python manage.py collectstatic --noinput
 ```
 
 # Architecture Details
@@ -105,14 +105,14 @@ docker-compose -f docker-compose/prod-docker-compose.yml exec web python manage.
     - `./staticfiles` and `./media_data` are shared between Django and Nginx for serving assets.
     - `./postgres_data` ensures database persistence on the host machine.
 
-# Useage
+# Usage
 
-This API can be used for pulling the following resrouces
+This API can be used for pulling the following resources.
 
 ## API Calls
 Assumptions:
-- **transconnectky** is switched out for a live URL for the service. 
-- **xxxxx** is a valid token recieved from either the signup or login route. 
+- The live API is at **https://api.transconnect.art**. 
+- **xxxxx** is a valid token received from either the signup or login route. 
 - All data in the Examples is mock.
 
 ### Valid Routes
@@ -148,6 +148,16 @@ Here is the updated table, including the new endpoint for getting active convers
 | **Get Comment by ID** | `GET` | `/api/comments/{id}/` | `Authorization: token xxxxx` | None (ID in URL path) | Get a specific comment by its ID. |
 | **Update Comment** | `PATCH` | `/api/comments/{id}/` | `Content-Type: application/json`, `Authorization: token xxxxx` | Partial JSON object with fields like `content` | Partially update a specific comment (requires user to be the owner). |
 | **Delete Comment** | `DELETE` | `/api/comments/{id}/` | `Authorization: token xxxxx` | None (ID in URL path) | Delete a specific comment (requires user to be the owner). |
+| **Admin Send Notification** | `POST` | `/api/admin/notifications/` | `Content-Type: application/json`, `Authorization: token xxxxx` | JSON object with `title`, `body`, `audience`, `priority`, optional `recipient_ids` | Admin: compose and send a notification to users. |
+| **Admin List Notifications** | `GET` | `/api/admin/notifications/` | `Authorization: token xxxxx` | None | Admin: list all sent notifications with read stats. |
+| **Admin Preview Recipients** | `POST` | `/api/admin/notifications/preview/` | `Content-Type: application/json`, `Authorization: token xxxxx` | JSON object with `audience`, optional `recipient_ids` | Admin: preview how many users will receive a notification. |
+| **Admin User Types** | `GET` | `/api/admin/notifications/user-types/` | `Authorization: token xxxxx` | None | Admin: get user types and counts for targeting. |
+| **My Notifications** | `GET` | `/api/notifications/` | `Authorization: token xxxxx` | None | Get the authenticated user's notification inbox. |
+| **Unread Count** | `GET` | `/api/notifications/unread-count/` | `Authorization: token xxxxx` | None | Get the count of unread notifications. |
+| **Mark Read** | `POST` | `/api/notifications/{id}/read/` | `Authorization: token xxxxx` | None | Mark a single notification as read. |
+| **Mark All Read** | `POST` | `/api/notifications/read-all/` | `Authorization: token xxxxx` | None | Mark all notifications as read. |
+| **Beta Feedback** | `GET` | `/feedback/` | None | None | Floating beta feedback form page. |
+
 ### Users
 
 <details>
@@ -158,7 +168,7 @@ Users Endpoints
 #### Sign Up Example
 To sign up send a post request with the following data:
 ```
-POST http://transconnectky/api/signup/ 
+POST https://api.transconnect.art/api/signup/ 
 Content-Type: application/json
 
 { 
@@ -181,7 +191,7 @@ On Success you will get a response:
 #### Login Example
 To login send a post request with the following data:
 ```
-POST http://transconnectky/api/login/
+POST https://api.transconnect.art/api/login/
 Content-Type: application/json
 
 { "username": "pmaxwell", "password": "notareallpassword" }
@@ -189,7 +199,7 @@ Content-Type: application/json
 #### Details Example
 To get the details about an authenticated user use the following:
 ```
-GET http://transconnectky/api/profile/
+GET https://api.transconnect.art/api/profile/
 Content-Type: application/json 
 Authorization: token xxxxx
 ```
@@ -197,7 +207,7 @@ Authorization: token xxxxx
 #### Update
 To get the details about an authenticated user use the following:
 ```
-PATCH http://transconnectky/api/profile/
+PATCH https://api.transconnect.art/api/profile/
 Content-Type: application/json 
 Authorization: token xxxxx
 
@@ -208,7 +218,7 @@ Note that in this case the json can be partial. The Username cannot be changed a
 #### Get All Users
 To get a basic list of all users:
 ```
-GET http://transconnectky/api/users/
+GET https://api.transconnect.art/api/users/
 Content-Type: application/json 
 Authorization: token xxxxx
 ```
@@ -226,14 +236,12 @@ Friend Endpoints
 #### Search for New Friends Example
 Search for users who are not currently your friend and are not involved in a pending request.
 ```
-GET http://transconnectky/api/friends/search/?q=maddie
+GET https://api.transconnect.art/api/friends/search/?q=maddie
 Content-Type: application/json 
 Authorization: token xxxxx
 ```
 On Success you will get a list of users matching the query:
-```
-JSON
-
+```json
 [
     {
         "id": 2,
@@ -253,16 +261,14 @@ JSON
 #### Send Friend Request Example
 Send a friend request to a user by their username.
 ```
-POST http://transconnectky/api/friends/requests/
+POST https://api.transconnect.art/api/friends/requests/
 Content-Type: application/json 
 Authorization: token xxxxx
 
 { "username": "maddie" }
 ```
 On Success you will get a response:
-```
-JSON
-
+```json
 {
     "detail": "Friend request sent to maddie."
 }
@@ -271,14 +277,13 @@ JSON
 #### List Pending Requests Example
 Get a list of all pending friend requests you have received.
 ```
-GET http://transconnectky/api/friends/requests/
+GET https://api.transconnect.art/api/friends/requests/
 Content-Type: application/json 
 Authorization: token xxxxx
 ```
 Example Success Response (assuming 'maddie' sent you a request):
 
-JSON
-```
+```json
 [
     {
         "id": 10,
@@ -297,7 +302,7 @@ To accept or decline a request you received, use a PATCH request with the sender
 
 Accept Request
 ```
-PATCH http://transconnectky/api/friends/requests/
+PATCH https://api.transconnect.art/api/friends/requests/
 Content-Type: application/json 
 Authorization: token xxxxx
 
@@ -308,7 +313,7 @@ Authorization: token xxxxx
 ```
 Decline Request
 ```
-PATCH http://transconnectky/api/friends/requests/
+PATCH https://api.transconnect.art/api/friends/requests/
 Content-Type: application/json 
 Authorization: token xxxxx
 
@@ -319,8 +324,7 @@ Authorization: token xxxxx
 ```
 If accepted, the response will be:
 
-JSON
-```
+```json
 {
     "detail": "Friend request from maddie accepted."
 }
@@ -330,18 +334,18 @@ If declined, the response will be a `204 No Content` status.
 </details>
 </br>
 
-### Resrouces
-Resrouces belong to a user that created them and are private by default listing all resrouces will only show your own resrouces and resrouces other people have made public. 
+### Resources
+Resources belong to a user that created them and are private by default. Listing all resources will only show your own resources and resources other people have made public. 
 <details>
 <summary>
-Resrouce Endpoints
+Resource Endpoints
 </summary>
 
-All actons for Resources can be called from the same API URL the type can change from POST, PATCH, GET and DELETE
+All actions for Resources can be called from the same API URL; the type can change from POST, PATCH, GET and DELETE.
 
 #### Create Example
 ```
-POST http://transconnectky/api/resources/
+POST https://api.transconnect.art/api/resources/
 Content-Type: application/json 
 Authorization: token xxxxx
 
@@ -357,14 +361,14 @@ Authorization: token xxxxx
 ```
 #### Get All
 ```
-GET http://transconnectky/api/resources/
+GET https://api.transconnect.art/api/resources/
 Content-Type: application/json 
 Authorization: token xxxxx
 ```
 
 #### Get by ID
 ```
-GET http://transconnectky/api/resources/{id}
+GET https://api.transconnect.art/api/resources/{id}
 Content-Type: application/json 
 Authorization: token xxxxx
 ```
@@ -373,7 +377,7 @@ Authorization: token xxxxx
 </br>
 
 ### Posts
-Posts belong to a user that created them and are private by default listing all posts will only show your own posts and posts other people have made public. 
+Posts belong to a user that created them and are private by default. Listing all posts will only show your own posts and posts other people have made public. 
 <details>
 
 <summary>
@@ -382,7 +386,7 @@ Post Endpoints
 
 #### Create Example
 ```
-POST http://transconnectky/api/posts/
+POST https://api.transconnect.art/api/posts/
 Content-Type: application/json 
 Authorization: token xxxxx
 
@@ -397,14 +401,14 @@ Authorization: token xxxxx
 
 #### Get All
 ```
-GET http://transconnectky/api/posts/
+GET https://api.transconnect.art/api/posts/
 Content-Type: application/json 
 Authorization: token xxxxx
 ```
 
 #### Get by ID
 ```
-GET http://transconnectky/api/posts/{id}
+GET https://api.transconnect.art/api/posts/{id}
 Content-Type: application/json 
 Authorization: token xxxxx
 ```
@@ -422,7 +426,7 @@ Message Endpoints
 
 #### Create Example
 ```
-POST http://transconnectky/api/messages/
+POST https://api.transconnect.art/api/messages/
 Content-Type: application/json 
 Authorization: token xxxxx
 
@@ -434,26 +438,26 @@ Authorization: token xxxxx
 
 #### Get All
 ```
-GET http://transconnectky/api/messages/
+GET https://api.transconnect.art/api/messages/
 Content-Type: application/json 
 Authorization: token xxxxx
 ```
 
 #### Get by ID
 ```
-GET http://transconnectky/api/messages/{id}
+GET https://api.transconnect.art/api/messages/{id}
 Content-Type: application/json 
 Authorization: token xxxxx
 ```
 
 #### Get Messages Between Users by user_id
 ```
-GET http://transconnectky/api/messages/messages_between/?user_id={user_id}
+GET https://api.transconnect.art/api/messages/messages_between/?user_id={user_id}
 Authorization: token xxxxx
 ```
 
 Example output:
-``` json
+```json
 [
   {
     "id": 1,
@@ -488,22 +492,22 @@ Example output:
 
 #### Get Active Conversations Between Users
 ```
-GET http://transconnectky/api/messages/active_conversations/
+GET https://api.transconnect.art/api/messages/active_conversations/
 Authorization: token xxxxx
 ```
 
 Example output:
-``` json
+```json
 [
     {"id": 2, "username": "alice"},
-    {"id": 5, "username": "bob"},
-    // ... more users
+    {"id": 5, "username": "bob"}
 ]
 ```
 
 </details>
 </br>
 
+### Groups
 Groups are created by users and can be joined by anyone, but only the creator and admins can update or delete them. All groups are public.
 
 <details>
@@ -515,7 +519,7 @@ All actions for Groups can be called from the same API URL; the type can change 
 
 #### Create Example
 ```
-POST http://127.0.0.1:8000/api/groups/
+POST https://api.transconnect.art/api/groups/
 Content-Type: application/json
 Authorization: token xxxxx
 
@@ -527,14 +531,100 @@ Authorization: token xxxxx
 ```
 #### Get All
 ```
-GET http://127.0.0.1:8000/api/groups/
+GET https://api.transconnect.art/api/groups/
 Authorization: token xxxxx
 ```
 #### Get by ID
 ```
-GET http://127.0.0.1:8000/api/groups/{id}/
+GET https://api.transconnect.art/api/groups/{id}/
 Authorization: token xxxxx
 ```
 
 </details>
 </br>
+
+### Notifications (Admin)
+Admin users can compose and send targeted notifications to users, with audience subdivision by user type.
+
+<details>
+<summary>
+Admin Notification Endpoints
+</summary>
+
+#### Send Notification
+```
+POST https://api.transconnect.art/api/admin/notifications/
+Content-Type: application/json
+Authorization: token xxxxx
+
+{
+    "title": "Welcome to the beta!",
+    "body": "Thanks for testing TransWell. Please share your feedback!",
+    "audience": "all",
+    "priority": "normal"
+}
+```
+Audience options: `all`, `user`, `org`, `admin`, `custom`
+
+For custom audience, include `recipient_ids`:
+```json
+{
+    "title": "Special Update",
+    "body": "This is just for selected users.",
+    "audience": "custom",
+    "priority": "high",
+    "recipient_ids": [1, 5, 12]
+}
+```
+
+#### Preview Recipients
+```
+POST https://api.transconnect.art/api/admin/notifications/preview/
+Content-Type: application/json
+Authorization: token xxxxx
+
+{ "audience": "org" }
+```
+
+#### List User Types
+```
+GET https://api.transconnect.art/api/admin/notifications/user-types/
+Authorization: token xxxxx
+```
+
+</details>
+</br>
+
+### Notifications (User)
+Authenticated users receive and manage their notification inbox.
+
+<details>
+<summary>
+User Notification Endpoints
+</summary>
+
+#### Get My Notifications
+```
+GET https://api.transconnect.art/api/notifications/
+Authorization: token xxxxx
+```
+
+#### Get Unread Count
+```
+GET https://api.transconnect.art/api/notifications/unread-count/
+Authorization: token xxxxx
+```
+
+#### Mark One as Read
+```
+POST https://api.transconnect.art/api/notifications/{id}/read/
+Authorization: token xxxxx
+```
+
+#### Mark All as Read
+```
+POST https://api.transconnect.art/api/notifications/read-all/
+Authorization: token xxxxx
+```
+
+</details>

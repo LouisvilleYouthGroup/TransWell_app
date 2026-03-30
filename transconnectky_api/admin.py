@@ -16,7 +16,7 @@ class CommentInline(admin.TabularInline):
 class PostAdmin(admin.ModelAdmin):
     inlines = [CommentInline]
 
-class TransconnectkyAdmin(admin.ModelAdmin):
+class TransWellAdmin(admin.ModelAdmin):
     list_display = ["username", "email", "city", "status_message", "flair"]
 
 class ServiceListingAdmin(admin.ModelAdmin):
@@ -38,7 +38,7 @@ class DisputeAdmin(admin.ModelAdmin):
     list_display = ["id", "exchange", "raised_by", "reason_code", "status", "created_at"]
     list_filter = ["status", "reason_code"]
 
-admin.site.register(User, TransconnectkyAdmin)
+admin.site.register(User, TransWellAdmin)
 admin.site.register(Post, PostAdmin)
 admin.site.register(Resource)
 admin.site.register(Group)
