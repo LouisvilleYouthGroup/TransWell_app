@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TransWell — Marketplace</title>
+    <link rel="stylesheet" href="/static/css/timebank.css">
+</head>
+<body>
+
+<!-- ── Top Nav ─────────────────────────────────────────────────────── -->
+<nav class="tcky-nav">
+    <div class="tcky-nav-inner">
+        <a href="/" class="tcky-logo">TransWell</a>
+        <div class="tcky-nav-links">
+            <a href="/marketplace/">Marketplace</a>
+            <a href="/profile/">My Profile</a>
+        </div>
+        <div id="nav-wallet" class="tcky-nav-wallet" style="display:none;">
+            <span class="tcky-nav-wallet-label">My Time Bank</span>
+            <span id="nav-wallet-badge" class="tcky-tb-badge"></span>
+        </div>
+    </div>
+</nav>
+
+<!-- ── Hero / Filters ──────────────────────────────────────────────── -->
+<header class="tcky-hero">
+    <h1>Time Bank Marketplace</h1>
+    <p>Exchange time-based services with your community</p>
+    <div class="tcky-filters">
+        <select id="filter-type" class="tcky-select">
+            <option value="">All Types</option>
+            <option value="offer">Offers</option>
+            <option value="request">Requests</option>
+        </select>
+        <select id="filter-status" class="tcky-select">
+            <option value="open">Open</option>
+            <option value="">All Statuses</option>
+            <option value="matched">Matched</option>
+            <option value="in_progress">In Progress</option>
+            <option value="completed">Completed</option>
+        </select>
+        <input id="filter-category" type="text" class="tcky-input" placeholder="Category…">
+        <button id="btn-filter" class="tcky-btn tcky-btn-primary">Search</button>
+    </div>
+</header>
+
+<!-- ── Listings Grid ───────────────────────────────────────────────── -->
+<main class="tcky-main">
+    <div id="listings-grid" class="tcky-listings-grid">
+        <!-- Populated by JS -->
+        <div class="tcky-loading" id="listings-loading">
+            <div class="tcky-spinner"></div>
+            <p>Loading listings…</p>
+        </div>
+    </div>
+
+    <div id="no-listings" class="tcky-empty" style="display:none;">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M8 15s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+        <p>No listings found. Try adjusting your filters.</p>
+    </div>
+</main>
+
+<!-- ── Listing Detail Modal ────────────────────────────────────────── -->
+<div id="listing-modal-overlay" class="tcky-modal-overlay">
+    <div id="listing-modal" class="tcky-modal">
+        <button id="modal-close" class="tcky-modal-close" aria-label="Close">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <div id="modal-content">
+            <!-- Populated by JS -->
+        </div>
+    </div>
+</div>
+
+<script src="/static/js/timebank.js"></script>
+</body>
+</html>

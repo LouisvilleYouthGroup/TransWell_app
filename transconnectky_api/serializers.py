@@ -83,10 +83,11 @@ class UserUpdateSerializer(serializers.ModelSerializer):
 class UserSerializer(serializers.ModelSerializer):
     # Add a field to hold the list of friends
     friends = serializers.SerializerMethodField()
+    timebank_balance = serializers.SerializerMethodField()
 
     class Meta:
         model = User
-        fields = ('id', 'username', 'email', 'city', 'status_message', 'flair', 'profile_pic', 'friends')
+        fields = ('id', 'username', 'email', 'city', 'status_message', 'flair', 'profile_pic', 'friends', 'timebank_balance')
         # Add 'friends' to the fields tuple
 
     def get_friends(self, obj):
@@ -109,6 +110,16 @@ class UserSerializer(serializers.ModelSerializer):
         
         # Serialize the combined list
         return FriendSerializer(all_friends, many=True).data
+
+    def get_timebank_balance(self, obj):
+        """Return the user's timebank wallet balance in minutes."""
+        wallet = getattr(obj, 'time_wallet', None)
+        if wallet is None:
+            try:
+                wallet = obj.time_wallet
+            except TimeWallet.DoesNotExist:
+                return 0
+        return wallet.balance_minutes
 
 class ResourceSerializer(serializers.ModelSerializer):
     user = serializers.ReadOnlyField(source='user.username')
@@ -134,7 +145,9 @@ class ResourceSerializer(serializers.ModelSerializer):
 class CommentSerializer(serializers.ModelSerializer):
     # Display username instead of user ID for the 'user' field
     user = serializers.ReadOnlyField(source='user.username')
+    user_id = serializers.ReadOnlyField(source='user.id')
     post_name = serializers.CharField(source='post.name', read_only=True)
+    user_timebank_balance = serializers.SerializerMethodField()
 
     # Option 2: Allow setting comment by ID (writable)
     # This is often what you need for POST/PUT requests where you provide the comment's ID.
@@ -142,10 +155,17 @@ class CommentSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Comment
-        fields = ('id', 'user', 'post', 'post_name', 'content', 'pub_date')
+        fields = ('id', 'user', 'user_id', 'post', 'post_name', 'content', 'pub_date', 'user_timebank_balance')
         # 'user' and 'pub_date' are set automatically by the view/model
         # 'post_name' is read-only because it's a derived field
         read_only_fields = ('user', 'pub_date' )
+
+    def get_user_timebank_balance(self, obj):
+        """Return the commenter's timebank balance."""
+        try:
+            return obj.user.time_wallet.balance_minutes
+        except TimeWallet.DoesNotExist:
+            return 0
 
     def create(self, validated_data):
         # The 'user' field is automatically set to the requesting user in the view,
@@ -156,6 +176,8 @@ class CommentSerializer(serializers.ModelSerializer):
 class PostSerializer(serializers.ModelSerializer):
     # Display username instead of user ID for the 'user' field
     user = serializers.ReadOnlyField(source='user.username')
+    user_id = serializers.ReadOnlyField(source='user.id')
+    user_timebank_balance = serializers.SerializerMethodField()
 
     # Option 1: Display group name (read-only)
     # This is suitable if you want to display the group name in GET requests,
@@ -169,10 +191,17 @@ class PostSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Post
-        fields = ('id', 'user', 'group', 'group_name', 'title', 'body', 'emoji', 'feeling', 'pub_date', 'public', 'comments')
+        fields = ('id', 'user', 'user_id', 'user_timebank_balance', 'group', 'group_name', 'title', 'body', 'emoji', 'feeling', 'pub_date', 'public', 'comments')
         # 'user' and 'pub_date' are set automatically by the view/model
         # 'group_name' is read-only because it's a derived field
         read_only_fields = ('user', 'pub_date', 'group_name')
+
+    def get_user_timebank_balance(self, obj):
+        """Return the post author's timebank balance."""
+        try:
+            return obj.user.time_wallet.balance_minutes
+        except TimeWallet.DoesNotExist:
+            return 0
 
     def create(self, validated_data):
         # The 'user' field is automatically set to the requesting user in the view,
@@ -215,10 +244,22 @@ class BasicUserSerializer(serializers.ModelSerializer):
     A basic serializer for listing users without the 'friends' relation lookup, 
     improving performance for the all-user list view.
     """
+    timebank_balance = serializers.SerializerMethodField()
+
     class Meta:
         model = User
         # Exclude 'friends' and potentially other sensitive/large fields
-        fields = ('id', 'username', 'city', 'status_message', 'flair', 'profile_pic')
+        fields = ('id', 'username', 'city', 'status_message', 'flair', 'profile_pic', 'timebank_balance')
+
+    def get_timebank_balance(self, obj):
+        """Return the user's timebank wallet balance in minutes."""
+        wallet = getattr(obj, 'time_wallet', None)
+        if wallet is None:
+            try:
+                wallet = obj.time_wallet
+            except TimeWallet.DoesNotExist:
+                return 0
+        return wallet.balance_minutes
 
 class FriendSerializer(serializers.ModelSerializer):
     """
@@ -256,15 +297,25 @@ class PinSerializer(serializers.ModelSerializer):
 
 class ServiceListingSerializer(serializers.ModelSerializer):
     creator_username = serializers.ReadOnlyField(source='creator.username')
+    creator_profile_pic = serializers.ImageField(source='creator.profile_pic', read_only=True)
+    creator_timebank_balance = serializers.SerializerMethodField()
 
     class Meta:
         model = ServiceListing
         fields = (
-            'id', 'creator', 'creator_username', 'type', 'title',
+            'id', 'creator', 'creator_username', 'creator_profile_pic',
+            'creator_timebank_balance', 'type', 'title',
             'description', 'category', 'estimated_minutes', 'rate_mode',
             'status', 'created_at', 'updated_at',
         )
         read_only_fields = ('creator', 'status', 'created_at', 'updated_at')
+
+    def get_creator_timebank_balance(self, obj):
+        """Return the listing creator's timebank balance."""
+        try:
+            return obj.creator.time_wallet.balance_minutes
+        except TimeWallet.DoesNotExist:
+            return 0
 
 
 class ServiceExchangeSerializer(serializers.ModelSerializer):

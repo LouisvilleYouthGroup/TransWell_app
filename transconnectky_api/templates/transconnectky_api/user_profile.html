@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TransWell — User Profile</title>
+    <link rel="stylesheet" href="/static/css/timebank.css">
+</head>
+<body>
+
+<!-- ── Top Nav ─────────────────────────────────────────────────────── -->
+<nav class="tcky-nav">
+    <div class="tcky-nav-inner">
+        <a href="/" class="tcky-logo">TransWell</a>
+        <div class="tcky-nav-links">
+            <a href="/marketplace/">Marketplace</a>
+            <a href="/profile/">My Profile</a>
+        </div>
+        <div id="nav-wallet" class="tcky-nav-wallet" style="display:none;">
+            <span class="tcky-nav-wallet-label">My Time Bank</span>
+            <span id="nav-wallet-badge" class="tcky-tb-badge"></span>
+        </div>
+    </div>
+</nav>
+
+<!-- ── Profile Header ──────────────────────────────────────────────── -->
+<main class="tcky-main">
+    <section id="profile-section" class="tcky-profile-section" style="display:none;">
+
+        <div class="tcky-profile-card">
+            <div class="tcky-profile-avatar-wrap">
+                <img id="profile-avatar" class="tcky-profile-avatar" src="" alt="Profile picture">
+            </div>
+            <div class="tcky-profile-info">
+                <h1 id="profile-username" class="tcky-profile-username"></h1>
+                <p id="profile-city" class="tcky-profile-city"></p>
+                <p id="profile-status" class="tcky-profile-status"></p>
+                <span id="profile-flair" class="tcky-profile-flair"></span>
+            </div>
+            <div class="tcky-profile-timebank">
+                <h3>Time Bank Balance</h3>
+                <div id="profile-balance-display" class="tcky-tb-balance-large"></div>
+                <div class="tcky-tb-stats" id="profile-tb-stats" style="display:none;">
+                    <div class="tcky-tb-stat">
+                        <span class="tcky-tb-stat-label">Lifetime Earned</span>
+                        <span id="stat-earned" class="tcky-tb-stat-value tcky-color-surplus">0 min</span>
+                    </div>
+                    <div class="tcky-tb-stat">
+                        <span class="tcky-tb-stat-label">Lifetime Spent</span>
+                        <span id="stat-spent" class="tcky-tb-stat-value tcky-color-deficit">0 min</span>
+                    </div>
+                    <div class="tcky-tb-stat">
+                        <span class="tcky-tb-stat-label">Pending</span>
+                        <span id="stat-pending" class="tcky-tb-stat-value">0 min</span>
+                    </div>
+                    <div class="tcky-tb-stat">
+                        <span class="tcky-tb-stat-label">Reliability</span>
+                        <span id="stat-reliability" class="tcky-tb-stat-value">—</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── User's Marketplace Listings ─────────────────────────── -->
+        <section class="tcky-profile-listings">
+            <h2>Marketplace Listings</h2>
+            <div id="profile-listings-grid" class="tcky-listings-grid">
+                <div class="tcky-loading" id="profile-listings-loading">
+                    <div class="tcky-spinner"></div>
+                    <p>Loading listings…</p>
+                </div>
+            </div>
+            <div id="profile-no-listings" class="tcky-empty" style="display:none;">
+                <p>No marketplace listings yet.</p>
+            </div>
+        </section>
+
+        <!-- ── Recent Transactions ─────────────────────────────────── -->
+        <section class="tcky-profile-transactions" id="transactions-section" style="display:none;">
+            <h2>Recent Transactions</h2>
+            <div id="transactions-list" class="tcky-transactions-list"></div>
+        </section>
+
+    </section>
+
+    <div class="tcky-loading" id="profile-loading">
+        <div class="tcky-spinner"></div>
+        <p>Loading profile…</p>
+    </div>
+</main>
+
+<!-- pass the profile user ID from Django context -->
+<script>
+    window.TCKY_PROFILE_USER_ID = {{ profile_user_id|default:"null" }};
+</script>
+<script src="/static/js/timebank.js"></script>
+<script src="/static/js/timebank-profile.js"></script>
+</body>
+</html>

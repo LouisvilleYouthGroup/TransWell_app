@@ -19,7 +19,7 @@ class ServiceListingViewSet(viewsets.ModelViewSet):
     serializer_class = ServiceListingSerializer
 
     def get_queryset(self):
-        qs = ServiceListing.objects.select_related('creator')
+        qs = ServiceListing.objects.select_related('creator', 'creator__time_wallet')
         # filter by type, category, status via query params
         listing_type = self.request.query_params.get('type')
         category = self.request.query_params.get('category')

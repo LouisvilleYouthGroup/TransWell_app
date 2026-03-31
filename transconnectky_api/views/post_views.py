@@ -27,7 +27,8 @@ class PostViewSet(viewsets.ModelViewSet):
             queryset = base_queryset.filter(public=True)
 
         # Use prefetch_related for the many-to-one relationship (Post to Comment)
-        return queryset.prefetch_related('comments').distinct()
+        # select_related on user__time_wallet avoids N+1 for timebank badge
+        return queryset.select_related('user__time_wallet').prefetch_related('comments', 'comments__user__time_wallet').distinct()
 
     def perform_create(self, serializer):
         """
@@ -46,4 +47,4 @@ class UserPostsViewSet(viewsets.ReadOnlyModelViewSet):
         for the currently authenticated user.
         """
         user = self.request.user
-        return Post.objects.filter(user=user).prefetch_related('comments')
+        return Post.objects.filter(user=user).select_related('user__time_wallet').prefetch_related('comments', 'comments__user__time_wallet')

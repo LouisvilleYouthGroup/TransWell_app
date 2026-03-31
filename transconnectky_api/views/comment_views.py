@@ -23,10 +23,10 @@ class CommentViewSet(viewsets.ModelViewSet):
         user = self.request.user
         if user.is_authenticated:
             # Filter for comments owned by the user OR comments that are public
-            return Comment.objects.filter(Q(user=user) | Q(public=True)).distinct()
+            return Comment.objects.filter(Q(user=user) | Q(public=True)).select_related('user__time_wallet').distinct()
         else:
             # For unauthenticated users, only show public comments
-            return Comment.objects.filter(public=True)
+            return Comment.objects.filter(public=True).select_related('user__time_wallet')
 
     def perform_create(self, serializer):
         """

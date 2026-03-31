@@ -18,12 +18,17 @@ from django.urls import include, path, path
 from django.conf import settings
 from django.conf.urls.static import static
 from transconnectky_api.views.feedback_views import feedback_view
+from transconnectky_api.views.marketplace_views import marketplace_view, user_profile_view
 
 urlpatterns = [
     path("api/", include("transconnectky_api.urls")),
     path('admin/', admin.site.urls),
     path('api-auth/', include('rest_framework.urls', namespace='rest_framework')),
     path('feedback/', feedback_view, name='feedback'),
+    # Marketplace & profile pages
+    path('marketplace/', marketplace_view, name='marketplace'),
+    path('profile/', user_profile_view, name='my-profile'),
+    path('profile/<int:user_id>/', user_profile_view, name='user-profile'),
 ]
 
 if settings.DEBUG:
