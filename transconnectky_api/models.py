@@ -56,6 +56,36 @@ class ResourceRating(models.Model):
     class Meta:
         unique_together = ('resource', 'user') # One rating per user per resource
 
+
+class ResourceRecommendation(models.Model):
+    """A user 'stars' / recommends a resource."""
+    resource = models.ForeignKey(Resource, on_delete=models.CASCADE, related_name='recommendations')
+    user = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='resource_recommendations')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('resource', 'user')
+
+    def __str__(self):
+        return f"{self.user.username} recommends {self.resource.name}"
+
+
+class ResourceReview(models.Model):
+    """A user review / post about a resource."""
+    resource = models.ForeignKey(Resource, on_delete=models.CASCADE, related_name='reviews')
+    user = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='resource_reviews')
+    title = models.CharField(max_length=200)
+    body = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"Review by {self.user.username} on {self.resource.name}"
+
+
 class Group(models.Model):
     name = models.CharField(max_length=200, blank=True, null=True)
     description = models.CharField(max_length=200, blank=True, null=True)

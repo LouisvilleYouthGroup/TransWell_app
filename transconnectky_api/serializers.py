@@ -6,6 +6,7 @@ from .models import (
     ServiceListing, ServiceExchange, TimeWallet, TimeTransaction, Dispute,
     ChatSubscription, FeedEvent,
     Notification, UserNotification,
+    ResourceRecommendation, ResourceReview,
 )
 User = get_user_model()
 
@@ -121,6 +122,16 @@ class UserSerializer(serializers.ModelSerializer):
                 return 0
         return wallet.balance_minutes
 
+class ResourceReviewSerializer(serializers.ModelSerializer):
+    user = serializers.ReadOnlyField(source='user.username')
+    user_id = serializers.ReadOnlyField(source='user.id')
+
+    class Meta:
+        model = ResourceReview
+        fields = ('id', 'resource', 'user', 'user_id', 'title', 'body', 'created_at', 'updated_at')
+        read_only_fields = ('user', 'resource', 'created_at', 'updated_at')
+
+
 class ResourceSerializer(serializers.ModelSerializer):
     user = serializers.ReadOnlyField(source='user.username')
     
@@ -128,18 +139,29 @@ class ResourceSerializer(serializers.ModelSerializer):
     tags = serializers.SerializerMethodField()
     average_rating = serializers.FloatField(read_only=True)
     rating_count = serializers.IntegerField(read_only=True)
+    recommendation_count = serializers.IntegerField(read_only=True)
+    is_recommended = serializers.SerializerMethodField()
+    reviews = ResourceReviewSerializer(many=True, read_only=True)
 
     class Meta:
         model = Resource
         fields = (
             'id', 'user', 'name', 'type', 'url', 'pub_date', 'public',
-            'description', 'provider', 'tags', 'average_rating', 'rating_count'
+            'description', 'provider', 'tags', 'average_rating', 'rating_count',
+            'recommendation_count', 'is_recommended', 'reviews',
         )
-        read_only_fields = ('user', 'pub_date', 'average_rating', 'rating_count')
+        read_only_fields = ('user', 'pub_date', 'average_rating', 'rating_count',
+                            'recommendation_count', 'is_recommended')
 
     def get_tags(self, obj):
         # Returns a list of tag names
         return [tag.name for tag in obj.tags.all()]
+
+    def get_is_recommended(self, obj):
+        request = self.context.get('request')
+        if request and request.user.is_authenticated:
+            return obj.recommendations.filter(user=request.user).exists()
+        return False
 
 
 class CommentSerializer(serializers.ModelSerializer):

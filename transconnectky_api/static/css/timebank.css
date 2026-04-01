@@ -1,0 +1,776 @@
+/* ===================================================================
+   TransWell — Time Bank & Marketplace Styles
+   =================================================================== */
+
+:root {
+    --tcky-surplus: #16a34a;        /* green-600  — positive balance */
+    --tcky-surplus-bg: #dcfce7;     /* green-100 */
+    --tcky-surplus-ring: #bbf7d0;   /* green-200 */
+    --tcky-deficit: #2563eb;        /* blue-600  — negative balance */
+    --tcky-deficit-bg: #dbeafe;     /* blue-100 */
+    --tcky-deficit-ring: #bfdbfe;   /* blue-200 */
+    --tcky-neutral: #64748b;        /* slate-500 — zero balance */
+    --tcky-neutral-bg: #f1f5f9;    /* slate-100 */
+    --tcky-primary: #6366f1;
+    --tcky-primary-hover: #4f46e5;
+    --tcky-bg: #f8fafc;
+    --tcky-card: #ffffff;
+    --tcky-border: #e2e8f0;
+    --tcky-text: #1e293b;
+    --tcky-text-secondary: #64748b;
+    --tcky-radius: 12px;
+    --tcky-shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+    --tcky-shadow-lg: 0 10px 25px rgba(0,0,0,.08), 0 4px 10px rgba(0,0,0,.04);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+    background: var(--tcky-bg);
+    color: var(--tcky-text);
+    line-height: 1.5;
+}
+
+/* ── Navigation ─────────────────────────────────────────────────────── */
+
+.tcky-nav {
+    background: var(--tcky-card);
+    border-bottom: 1px solid var(--tcky-border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.tcky-nav-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.tcky-logo {
+    font-weight: 700;
+    font-size: 20px;
+    color: var(--tcky-primary);
+    text-decoration: none;
+}
+
+.tcky-nav-links {
+    display: flex;
+    gap: 16px;
+}
+
+.tcky-nav-links a {
+    color: var(--tcky-text-secondary);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 8px;
+    transition: background .15s, color .15s;
+}
+
+.tcky-nav-links a:hover {
+    background: var(--tcky-neutral-bg);
+    color: var(--tcky-text);
+}
+
+.tcky-nav-wallet {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tcky-nav-wallet-label {
+    font-size: 13px;
+    color: var(--tcky-text-secondary);
+    font-weight: 500;
+}
+
+/* ── Time Bank Badge (inline) ──────────────────────────────────────── */
+
+.tcky-tb-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    line-height: 1.4;
+}
+
+.tcky-tb-badge-surplus {
+    background: var(--tcky-surplus-bg);
+    color: var(--tcky-surplus);
+    border: 1px solid var(--tcky-surplus-ring);
+}
+
+.tcky-tb-badge-deficit {
+    background: var(--tcky-deficit-bg);
+    color: var(--tcky-deficit);
+    border: 1px solid var(--tcky-deficit-ring);
+}
+
+.tcky-tb-badge-neutral {
+    background: var(--tcky-neutral-bg);
+    color: var(--tcky-neutral);
+    border: 1px solid var(--tcky-border);
+}
+
+/* clock icon inside badge */
+.tcky-tb-badge svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+}
+
+/* ── Large Balance Display (profile) ───────────────────────────────── */
+
+.tcky-tb-balance-large {
+    text-align: center;
+    padding: 16px 0;
+}
+
+.tcky-tb-balance-large .tcky-tb-amount {
+    font-size: 42px;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.tcky-tb-balance-large .tcky-tb-unit {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--tcky-text-secondary);
+    margin-top: 4px;
+}
+
+.tcky-tb-balance-large .tcky-tb-label {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+
+.tcky-tb-balance-large.surplus .tcky-tb-amount { color: var(--tcky-surplus); }
+.tcky-tb-balance-large.surplus .tcky-tb-label {
+    background: var(--tcky-surplus-bg);
+    color: var(--tcky-surplus);
+}
+
+.tcky-tb-balance-large.deficit .tcky-tb-amount { color: var(--tcky-deficit); }
+.tcky-tb-balance-large.deficit .tcky-tb-label {
+    background: var(--tcky-deficit-bg);
+    color: var(--tcky-deficit);
+}
+
+.tcky-tb-balance-large.neutral .tcky-tb-amount { color: var(--tcky-neutral); }
+.tcky-tb-balance-large.neutral .tcky-tb-label {
+    background: var(--tcky-neutral-bg);
+    color: var(--tcky-neutral);
+}
+
+/* ── Hero ───────────────────────────────────────────────────────────── */
+
+.tcky-hero {
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    color: #fff;
+    padding: 40px 20px 32px;
+    text-align: center;
+}
+
+.tcky-hero h1 {
+    margin: 0 0 6px;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.tcky-hero p {
+    margin: 0 0 24px;
+    opacity: .85;
+    font-size: 15px;
+}
+
+.tcky-filters {
+    max-width: 720px;
+    margin: 0 auto;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.tcky-select, .tcky-input {
+    padding: 10px 14px;
+    border: 1px solid rgba(255,255,255,.3);
+    border-radius: 8px;
+    background: rgba(255,255,255,.15);
+    color: #fff;
+    font-size: 14px;
+    outline: none;
+    transition: border-color .15s;
+    min-width: 140px;
+}
+
+.tcky-select option { color: #1e293b; background: #fff; }
+.tcky-select:focus, .tcky-input:focus { border-color: #fff; }
+.tcky-input::placeholder { color: rgba(255,255,255,.6); }
+
+/* ── Buttons ────────────────────────────────────────────────────────── */
+
+.tcky-btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s, transform .1s;
+}
+
+.tcky-btn:active { transform: scale(.97); }
+
+.tcky-btn-primary {
+    background: #fff;
+    color: var(--tcky-primary);
+}
+
+.tcky-btn-primary:hover { background: #e0e7ff; }
+
+/* ── Main Content ───────────────────────────────────────────────────── */
+
+.tcky-main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 20px 60px;
+}
+
+/* ── Listings Grid ──────────────────────────────────────────────────── */
+
+.tcky-listings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+}
+
+/* ── Listing Card ───────────────────────────────────────────────────── */
+
+.tcky-listing-card {
+    background: var(--tcky-card);
+    border: 1px solid var(--tcky-border);
+    border-radius: var(--tcky-radius);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: box-shadow .2s, transform .15s;
+    cursor: pointer;
+}
+
+.tcky-listing-card:hover {
+    box-shadow: var(--tcky-shadow-lg);
+    transform: translateY(-2px);
+}
+
+.tcky-listing-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.tcky-listing-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--tcky-neutral-bg);
+    flex-shrink: 0;
+}
+
+.tcky-listing-avatar-placeholder {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+}
+
+.tcky-listing-user-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.tcky-listing-username {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--tcky-text);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.tcky-listing-type-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+}
+
+.tcky-listing-type-tag.offer {
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+.tcky-listing-type-tag.request {
+    background: #fef3c7;
+    color: #d97706;
+}
+
+.tcky-listing-title {
+    font-size: 17px;
+    font-weight: 600;
+    margin: 0;
+    color: var(--tcky-text);
+}
+
+.tcky-listing-description {
+    font-size: 14px;
+    color: var(--tcky-text-secondary);
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.tcky-listing-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--tcky-border);
+}
+
+.tcky-listing-minutes {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--tcky-primary);
+}
+
+.tcky-listing-minutes svg {
+    width: 16px;
+    height: 16px;
+}
+
+.tcky-listing-status {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 20px;
+    text-transform: capitalize;
+}
+
+.tcky-listing-status.open { background: #dcfce7; color: #16a34a; }
+.tcky-listing-status.matched { background: #dbeafe; color: #2563eb; }
+.tcky-listing-status.in_progress { background: #fef3c7; color: #d97706; }
+.tcky-listing-status.completed { background: var(--tcky-neutral-bg); color: var(--tcky-neutral); }
+.tcky-listing-status.cancelled { background: #fee2e2; color: #dc2626; }
+
+/* ── Post/Comment Timebank Badge ────────────────────────────────────── */
+
+.tcky-post-user-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* ── Modal ──────────────────────────────────────────────────────────── */
+
+.tcky-modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.45);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+
+.tcky-modal-overlay.active {
+    display: flex;
+}
+
+.tcky-modal {
+    position: relative;
+    background: var(--tcky-card);
+    border-radius: var(--tcky-radius);
+    max-width: 560px;
+    width: 92%;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 28px;
+    box-shadow: var(--tcky-shadow-lg);
+}
+
+.tcky-modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: var(--tcky-neutral-bg);
+    border: none;
+    border-radius: 8px;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--tcky-text-secondary);
+    transition: background .15s;
+}
+
+.tcky-modal-close:hover { background: var(--tcky-border); }
+
+/* modal listing detail */
+.tcky-modal-header { margin-bottom: 20px; }
+
+.tcky-modal-header .tcky-listing-header { margin-bottom: 16px; }
+
+.tcky-modal-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0 0 8px;
+}
+
+.tcky-modal-description {
+    color: var(--tcky-text-secondary);
+    font-size: 15px;
+    line-height: 1.6;
+    margin: 0 0 16px;
+}
+
+.tcky-modal-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.tcky-modal-meta-item {
+    background: var(--tcky-bg);
+    border-radius: 8px;
+    padding: 12px;
+}
+
+.tcky-modal-meta-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--tcky-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: .4px;
+}
+
+.tcky-modal-meta-value {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--tcky-text);
+    margin-top: 4px;
+}
+
+.tcky-modal-comments { margin-top: 24px; }
+.tcky-modal-comments h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 0 12px;
+}
+
+/* ── Comment Card ───────────────────────────────────────────────────── */
+
+.tcky-comment {
+    background: var(--tcky-bg);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+}
+
+.tcky-comment-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.tcky-comment-username {
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--tcky-text);
+}
+
+.tcky-comment-date {
+    font-size: 12px;
+    color: var(--tcky-text-secondary);
+    margin-left: auto;
+}
+
+.tcky-comment-content {
+    font-size: 14px;
+    color: var(--tcky-text);
+    margin: 0;
+}
+
+/* ── Profile Section ────────────────────────────────────────────────── */
+
+.tcky-profile-section { max-width: 800px; margin: 0 auto; }
+
+.tcky-profile-card {
+    background: var(--tcky-card);
+    border: 1px solid var(--tcky-border);
+    border-radius: var(--tcky-radius);
+    padding: 32px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: flex-start;
+    margin-bottom: 32px;
+    box-shadow: var(--tcky-shadow);
+}
+
+.tcky-profile-avatar-wrap {
+    flex-shrink: 0;
+}
+
+.tcky-profile-avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--tcky-neutral-bg);
+    border: 3px solid var(--tcky-border);
+}
+
+.tcky-profile-info {
+    flex: 1;
+    min-width: 200px;
+}
+
+.tcky-profile-username {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 0 0 4px;
+}
+
+.tcky-profile-city {
+    margin: 0 0 4px;
+    color: var(--tcky-text-secondary);
+    font-size: 14px;
+}
+
+.tcky-profile-status {
+    margin: 0 0 8px;
+    color: var(--tcky-text-secondary);
+    font-size: 14px;
+    font-style: italic;
+}
+
+.tcky-profile-flair {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    background: #ede9fe;
+    color: #7c3aed;
+}
+
+.tcky-profile-timebank {
+    flex-basis: 220px;
+    text-align: center;
+    background: var(--tcky-bg);
+    border-radius: var(--tcky-radius);
+    padding: 20px;
+}
+
+.tcky-profile-timebank h3 {
+    margin: 0 0 4px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--tcky-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: .4px;
+}
+
+.tcky-tb-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 16px;
+    text-align: center;
+}
+
+.tcky-tb-stat-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--tcky-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: .3px;
+}
+
+.tcky-tb-stat-value {
+    display: block;
+    font-size: 16px;
+    font-weight: 700;
+    margin-top: 2px;
+}
+
+.tcky-color-surplus { color: var(--tcky-surplus); }
+.tcky-color-deficit { color: var(--tcky-deficit); }
+
+/* ── Profile Listings ───────────────────────────────────────────────── */
+
+.tcky-profile-listings {
+    margin-bottom: 32px;
+}
+
+.tcky-profile-listings h2 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 16px;
+}
+
+/* ── Transactions List ──────────────────────────────────────────────── */
+
+.tcky-profile-transactions h2 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 16px;
+}
+
+.tcky-transactions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.tcky-tx-row {
+    display: flex;
+    align-items: center;
+    background: var(--tcky-card);
+    border: 1px solid var(--tcky-border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    gap: 12px;
+}
+
+.tcky-tx-direction {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.tcky-tx-direction.credit {
+    background: var(--tcky-surplus-bg);
+    color: var(--tcky-surplus);
+}
+
+.tcky-tx-direction.debit {
+    background: var(--tcky-deficit-bg);
+    color: var(--tcky-deficit);
+}
+
+.tcky-tx-info { flex: 1; }
+
+.tcky-tx-reason {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--tcky-text);
+    margin: 0;
+}
+
+.tcky-tx-date {
+    font-size: 12px;
+    color: var(--tcky-text-secondary);
+    margin: 0;
+}
+
+.tcky-tx-amount {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.tcky-tx-amount.credit { color: var(--tcky-surplus); }
+.tcky-tx-amount.debit { color: var(--tcky-deficit); }
+
+/* ── Utilities ──────────────────────────────────────────────────────── */
+
+.tcky-loading {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--tcky-text-secondary);
+    grid-column: 1 / -1;
+}
+
+.tcky-spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid var(--tcky-border);
+    border-top-color: var(--tcky-primary);
+    border-radius: 50%;
+    animation: tcky-spin .7s linear infinite;
+    margin: 0 auto 12px;
+}
+
+@keyframes tcky-spin {
+    to { transform: rotate(360deg); }
+}
+
+.tcky-empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--tcky-text-secondary);
+}
+
+.tcky-empty svg { margin-bottom: 12px; }
+
+/* ── Responsive ─────────────────────────────────────────────────────── */
+
+@media (max-width: 640px) {
+    .tcky-listings-grid { grid-template-columns: 1fr; }
+    .tcky-profile-card { flex-direction: column; align-items: center; text-align: center; }
+    .tcky-profile-timebank { flex-basis: auto; width: 100%; }
+    .tcky-filters { flex-direction: column; align-items: stretch; }
+    .tcky-modal { padding: 20px; }
+    .tcky-modal-meta { grid-template-columns: 1fr; }
+}

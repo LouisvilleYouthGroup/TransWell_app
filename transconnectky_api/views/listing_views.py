@@ -18,6 +18,11 @@ class ServiceListingViewSet(viewsets.ModelViewSet):
     """
     serializer_class = ServiceListingSerializer
 
+    def get_permissions(self):
+        if self.action in ('list', 'retrieve'):
+            return [permissions.AllowAny()]
+        return [permissions.IsAuthenticated()]
+
     def get_queryset(self):
         qs = ServiceListing.objects.select_related('creator', 'creator__time_wallet')
         # filter by type, category, status via query params
