@@ -18,8 +18,8 @@ class ResourceViewSet(viewsets.ModelViewSet):
         # Annotate the queryset with average_rating, rating_count, and recommendation_count
         queryset = Resource.objects.annotate(
             average_rating=Avg('ratings__rating'),
-            rating_count=Count('ratings'),
-            recommendation_count=Count('recommendations'),
+            rating_count=Count('ratings', distinct=True),
+            recommendation_count=Count('recommendations', distinct=True),
         )
         
         if user.is_authenticated:
