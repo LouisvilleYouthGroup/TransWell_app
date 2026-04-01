@@ -168,7 +168,7 @@ class CommentSerializer(serializers.ModelSerializer):
     # Display username instead of user ID for the 'user' field
     user = serializers.ReadOnlyField(source='user.username')
     user_id = serializers.ReadOnlyField(source='user.id')
-    post_name = serializers.CharField(source='post.name', read_only=True)
+    post_name = serializers.CharField(source='post.title', read_only=True)
     user_timebank_balance = serializers.SerializerMethodField()
 
     # Option 2: Allow setting comment by ID (writable)
