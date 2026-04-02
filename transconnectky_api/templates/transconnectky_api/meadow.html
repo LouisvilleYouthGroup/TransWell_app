@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TransWell — The Meadow</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* ── Meadow Background ───────────────────────────────────── */
+        .meadow {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(180deg, #87CEEB 0%, #98d8a0 40%, #5da85d 60%, #4a9e4a 100%);
+            overflow: hidden;
+        }
+
+        /* Grass texture overlay */
+        .meadow::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60%;
+            background:
+                radial-gradient(ellipse at 20% 90%, #3d8b3d 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 85%, #4a9e4a 0%, transparent 40%),
+                radial-gradient(ellipse at 50% 95%, #3d8b3d 0%, transparent 35%);
+            pointer-events: none;
+        }
+
+        /* ── Flowers ─────────────────────────────────────────────── */
+        .flower {
+            position: absolute;
+            cursor: pointer;
+            z-index: 10;
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .flower:hover { transform: scale(1.15); }
+        .flower.active { transform: scale(1.2); z-index: 15; }
+
+        .flower-icon {
+            font-size: 40px;
+            line-height: 1;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+        }
+
+        /* Fix: rose/red flower was oversized — constrain all flower icons */
+        .flower-icon.rose {
+            font-size: 36px; /* slightly smaller to prevent overflow */
+        }
+
+        .flower-label {
+            margin-top: 2px;
+            background: rgba(255,255,255,0.85);
+            color: #1e293b;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 10px;
+            white-space: nowrap;
+            max-width: 120px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+        }
+
+        .flower-activity {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #22c55e;
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            border: 2px solid #fff;
+        }
+
+        /* ── Butterflies ─────────────────────────────────────────── */
+        .butterfly {
+            position: absolute;
+            z-index: 20;
+            pointer-events: none;
+            transition: none;
+            will-change: transform, left, top;
+        }
+
+        .butterfly-body {
+            position: relative;
+            width: 36px;
+            height: 36px;
+        }
+
+        .butterfly-pfp {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2;
+            object-fit: cover;
+        }
+
+        .butterfly-pfp-placeholder {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2;
+            background: #6366f1;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .butterfly-wing {
+            position: absolute;
+            width: 16px;
+            height: 22px;
+            border-radius: 50%;
+            top: 4px;
+            opacity: 0.8;
+        }
+        .butterfly-wing.left {
+            left: -4px;
+            background: linear-gradient(135deg, #a855f7, #6366f1);
+            animation: flapLeft 0.25s ease-in-out infinite alternate;
+        }
+        .butterfly-wing.right {
+            right: -4px;
+            background: linear-gradient(225deg, #ec4899, #f472b6);
+            animation: flapRight 0.25s ease-in-out infinite alternate;
+        }
+
+        /* When butterfly has landed on flower */
+        .butterfly.landed .butterfly-wing.left,
+        .butterfly.landed .butterfly-wing.right {
+            animation: none;
+        }
+        .butterfly.landed .butterfly-wing.left  { transform: rotateY(50deg); }
+        .butterfly.landed .butterfly-wing.right { transform: rotateY(-50deg); }
+
+        @keyframes flapLeft {
+            0%   { transform: rotateY(0deg) scaleX(1); }
+            100% { transform: rotateY(60deg) scaleX(0.6); }
+        }
+        @keyframes flapRight {
+            0%   { transform: rotateY(0deg) scaleX(1); }
+            100% { transform: rotateY(-60deg) scaleX(0.6); }
+        }
+
+        .butterfly-name {
+            position: absolute;
+            bottom: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 9px;
+            font-weight: 600;
+            color: #fff;
+            background: rgba(0,0,0,0.45);
+            padding: 1px 6px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        /* ── Flower Chat Fragment ────────────────────────────────── */
+        .flower-chat-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.35);
+            z-index: 100;
+        }
+        .flower-chat-overlay.open { display: flex; align-items: flex-end; justify-content: center; }
+
+        .flower-chat-panel {
+            width: 100%;
+            max-width: 440px;
+            max-height: 75vh;
+            background: #fff;
+            border-radius: 20px 20px 0 0;
+            box-shadow: 0 -4px 30px rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to   { transform: translateY(0); }
+        }
+
+        .flower-chat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 18px 8px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .flower-chat-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .flower-chat-close {
+            background: none;
+            border: none;
+            font-size: 22px;
+            cursor: pointer;
+            color: #64748b;
+            padding: 4px;
+        }
+
+        /* Viewer PFPs bar */
+        .flower-chat-viewers {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 8px 18px;
+            border-bottom: 1px solid #f1f5f9;
+            min-height: 44px;
+            flex-wrap: wrap;
+        }
+
+        .flower-chat-viewers-label {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-right: 6px;
+            font-weight: 500;
+        }
+
+        .viewer-pfp {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            box-shadow: 0 0 0 1px #e2e8f0;
+            object-fit: cover;
+            margin-left: -6px;
+        }
+        .viewer-pfp:first-of-type { margin-left: 0; }
+
+        .viewer-pfp-placeholder {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #6366f1;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: -6px;
+            border: 2px solid #fff;
+            box-shadow: 0 0 0 1px #e2e8f0;
+        }
+        .viewer-pfp-placeholder:first-of-type { margin-left: 0; }
+
+        /* Messages area */
+        .flower-chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .chat-msg {
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+        }
+
+        .chat-msg-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            object-fit: cover;
+        }
+
+        .chat-msg-avatar-placeholder {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            background: #e2e8f0;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .chat-msg-bubble {
+            background: #f1f5f9;
+            border-radius: 14px;
+            padding: 8px 12px;
+            max-width: 85%;
+        }
+
+        .chat-msg-username {
+            font-size: 11px;
+            font-weight: 600;
+            color: #6366f1;
+            margin-bottom: 2px;
+        }
+
+        .chat-msg-text {
+            font-size: 14px;
+            color: #1e293b;
+            line-height: 1.4;
+        }
+
+        .chat-msg-time {
+            font-size: 10px;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+
+        /* Input area */
+        .flower-chat-input-wrap {
+            display: flex;
+            gap: 8px;
+            padding: 10px 18px 16px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .flower-chat-input {
+            flex: 1;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 10px 16px;
+            font-size: 14px;
+            outline: none;
+        }
+        .flower-chat-input:focus { border-color: #6366f1; }
+
+        .flower-chat-send {
+            background: #6366f1;
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .flower-chat-send:hover { background: #4f46e5; }
+
+        /* ── Create Flower FAB ───────────────────────────────────── */
+        .fab-create-flower {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 50;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            padding: 14px 22px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(99,102,241,0.45);
+        }
+        .fab-create-flower:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 28px rgba(99,102,241,0.55);
+        }
+
+        /* ── DM prompt (needs friend) ────────────────────────────── */
+        .dm-prompt {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #fff;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            z-index: 200;
+            text-align: center;
+            max-width: 340px;
+        }
+        .dm-prompt.open { display: block; }
+        .dm-prompt h3 { margin-bottom: 8px; color: #1e293b; }
+        .dm-prompt p { color: #64748b; font-size: 14px; margin-bottom: 16px; }
+        .dm-prompt-btn {
+            background: #6366f1;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 0 4px;
+        }
+        .dm-prompt-btn.cancel { background: #e2e8f0; color: #64748b; }
+
+        /* ── Empty chat state ────────────────────────────────────── */
+        .chat-empty {
+            text-align: center;
+            color: #94a3b8;
+            padding: 40px 20px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="meadow" id="meadow">
+    <!-- Flowers and butterflies are rendered by JS -->
+</div>
+
+<!-- Flower Chat Fragment -->
+<div class="flower-chat-overlay" id="flowerChatOverlay">
+    <div class="flower-chat-panel">
+        <div class="flower-chat-header">
+            <span class="flower-chat-title" id="flowerChatTitle">Say Hi 🌻</span>
+            <button class="flower-chat-close" id="flowerChatClose">✕</button>
+        </div>
+        <div class="flower-chat-viewers" id="flowerChatViewers">
+            <span class="flower-chat-viewers-label">Viewing:</span>
+            <!-- Viewer PFPs rendered here -->
+        </div>
+        <div class="flower-chat-messages" id="flowerChatMessages">
+            <div class="chat-empty">No messages yet — say something!</div>
+        </div>
+        <div class="flower-chat-input-wrap">
+            <input class="flower-chat-input" id="flowerChatInput" placeholder="Type a message…" maxlength="500">
+            <button class="flower-chat-send" id="flowerChatSend">➤</button>
+        </div>
+    </div>
+</div>
+
+<!-- DM Not-Friends Prompt -->
+<div class="dm-prompt" id="dmPrompt">
+    <h3>Not Friends Yet</h3>
+    <p>You need to be friends with this person to send them a message. Would you like to send a friend request?</p>
+    <button class="dm-prompt-btn" id="dmSendRequest">Send Friend Request</button>
+    <button class="dm-prompt-btn cancel" id="dmCancel">Cancel</button>
+</div>
+
+<button class="fab-create-flower" id="fabCreateFlower">🌸 Plant a Flower</button>
+
+<script>
+(function () {
+    'use strict';
+
+    // ── Config ──────────────────────────────────────────────────
+    var API = '/api/';
+    var WS_URL = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws/meadow/';
+
+    function authHeaders() {
+        var token = localStorage.getItem('tcky_token') || '';
+        return {
+            'Content-Type': 'application/json',
+            'Authorization': token ? 'Token ' + token : '',
+        };
+    }
+
+    function escapeHTML(str) {
+        var d = document.createElement('div');
+        d.textContent = str || '';
+        return d.innerHTML;
+    }
+
+    // ── State ───────────────────────────────────────────────────
+    var meadowEl = document.getElementById('meadow');
+    var currentUserId = null; // set after fetching profile
+    var currentUser = null;
+    var flowers = [];
+    var butterflies = {};     // keyed by user id
+    var butterflyEls = {};    // keyed by user id -> DOM element
+    var butterflyAnimations = {}; // keyed by user id -> animation state
+    var openFlowerId = null;
+    var ws = null;
+
+    // ── Flower type → emoji map ─────────────────────────────────
+    var FLOWER_EMOJI = {
+        say_hi: '🌻',
+        daisy: '🌼',
+        sunflower: '🌻',
+        tulip: '🌷',
+        rose: '🌹',
+        lavender: '💜',
+        lily: '🪷',
+    };
+
+    // ── Init ────────────────────────────────────────────────────
+    fetchCurrentUser().then(function () {
+        loadFlowers();
+        connectWebSocket();
+    });
+
+    function fetchCurrentUser() {
+        return fetch(API + 'test-token/', { headers: authHeaders() })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                currentUserId = data.id;
+                currentUser = data;
+            })
+            .catch(function () {
+                console.warn('Not authenticated');
+            });
+    }
+
+    // ── Load flowers from API ───────────────────────────────────
+    function loadFlowers() {
+        fetch(API + 'meadow/flowers/', { headers: authHeaders() })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                flowers = data;
+                renderFlowers();
+            });
+    }
+
+    function renderFlowers() {
+        // Remove old flower elements
+        document.querySelectorAll('.flower').forEach(function (el) { el.remove(); });
+
+        flowers.forEach(function (f) {
+            var el = document.createElement('div');
+            el.className = 'flower';
+            el.dataset.flowerId = f.id;
+            el.style.left = f.position_x + '%';
+            el.style.top  = f.position_y + '%';
+
+            var emoji = FLOWER_EMOJI[f.flower_type] || '🌸';
+            var iconClass = 'flower-icon' + (f.flower_type === 'rose' ? ' rose' : '');
+
+            el.innerHTML =
+                '<span class="' + iconClass + '">' + emoji + '</span>' +
+                '<span class="flower-label">' + escapeHTML(f.title) + '</span>' +
+                (f.comment_count > 0 ? '<span class="flower-activity"></span>' : '');
+
+            el.addEventListener('click', function () {
+                openFlowerChat(f);
+            });
+
+            meadowEl.appendChild(el);
+        });
+    }
+
+    // ── Open flower chat ────────────────────────────────────────
+    function openFlowerChat(flower) {
+        openFlowerId = flower.id;
+
+        // Open the chat panel IMMEDIATELY
+        var overlay = document.getElementById('flowerChatOverlay');
+        overlay.classList.add('open');
+        document.getElementById('flowerChatTitle').textContent =
+            (FLOWER_EMOJI[flower.flower_type] || '🌸') + ' ' + flower.title;
+
+        // Load existing comments
+        var msgContainer = document.getElementById('flowerChatMessages');
+        msgContainer.innerHTML = '<div class="chat-empty">Loading…</div>';
+
+        fetch(API + 'meadow/flowers/' + flower.id + '/comments/', { headers: authHeaders() })
+            .then(function (r) { return r.json(); })
+            .then(function (comments) {
+                msgContainer.innerHTML = '';
+                if (comments.length === 0) {
+                    msgContainer.innerHTML = '<div class="chat-empty">No messages yet — say something!</div>';
+                } else {
+                    comments.forEach(function (c) { appendChatMessage(c); });
+                    msgContainer.scrollTop = msgContainer.scrollHeight;
+                }
+            });
+
+        // Tell WebSocket we opened this flower
+        if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ action: 'open_flower', flower_id: flower.id }));
+        }
+
+        // Animate current user's butterfly toward the flower
+        animateButterflyToFlower(currentUserId, flower);
+
+        // Mark flower element as active
+        document.querySelectorAll('.flower').forEach(function (el) { el.classList.remove('active'); });
+        var flowerEl = document.querySelector('.flower[data-flower-id="' + flower.id + '"]');
+        if (flowerEl) flowerEl.classList.add('active');
+    }
+
+    function closeFlowerChat() {
+        openFlowerId = null;
+        document.getElementById('flowerChatOverlay').classList.remove('open');
+        document.querySelectorAll('.flower').forEach(function (el) { el.classList.remove('active'); });
+
+        if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ action: 'close_flower' }));
+        }
+
+        // Resume butterfly free-flight
+        var bEl = butterflyEls[currentUserId];
+        if (bEl) {
+            bEl.classList.remove('landed');
+            startButterflyFlight(currentUserId);
+        }
+    }
+
+    document.getElementById('flowerChatClose').addEventListener('click', closeFlowerChat);
+    document.getElementById('flowerChatOverlay').addEventListener('click', function (e) {
+        if (e.target === this) closeFlowerChat();
+    });
+
+    // ── Send message in flower chat ─────────────────────────────
+    document.getElementById('flowerChatSend').addEventListener('click', sendFlowerMessage);
+    document.getElementById('flowerChatInput').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') sendFlowerMessage();
+    });
+
+    function sendFlowerMessage() {
+        var input = document.getElementById('flowerChatInput');
+        var content = input.value.trim();
+        if (!content || !openFlowerId) return;
+
+        if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({
+                action: 'flower_message',
+                flower_id: openFlowerId,
+                content: content,
+            }));
+        }
+        input.value = '';
+    }
+
+    function appendChatMessage(msg) {
+        var container = document.getElementById('flowerChatMessages');
+        // Remove empty state
+        var empty = container.querySelector('.chat-empty');
+        if (empty) empty.remove();
+
+        var avatarHtml;
+        if (msg.profile_pic) {
+            avatarHtml = '<img class="chat-msg-avatar" src="' + escapeHTML(msg.profile_pic) + '" alt="">';
+        } else {
+            var initial = (msg.username || '?')[0].toUpperCase();
+            avatarHtml = '<div class="chat-msg-avatar-placeholder">' + escapeHTML(initial) + '</div>';
+        }
+
+        var time = msg.created_at ? new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+
+        var div = document.createElement('div');
+        div.className = 'chat-msg';
+        div.innerHTML =
+            avatarHtml +
+            '<div class="chat-msg-bubble">' +
+                '<div class="chat-msg-username">' + escapeHTML(msg.username) + '</div>' +
+                '<div class="chat-msg-text">' + escapeHTML(msg.content) + '</div>' +
+                '<div class="chat-msg-time">' + time + '</div>' +
+            '</div>';
+
+        container.appendChild(div);
+        container.scrollTop = container.scrollHeight;
+    }
+
+    // ── Viewer PFPs ─────────────────────────────────────────────
+    function updateFlowerViewers(viewers) {
+        var container = document.getElementById('flowerChatViewers');
+        container.innerHTML = '<span class="flower-chat-viewers-label">Viewing:</span>';
+
+        viewers.forEach(function (v) {
+            if (v.profile_pic) {
+                container.innerHTML += '<img class="viewer-pfp" src="' + escapeHTML(v.profile_pic) + '" alt="' + escapeHTML(v.username) + '" title="' + escapeHTML(v.username) + '">';
+            } else {
+                var initial = (v.username || '?')[0].toUpperCase();
+                container.innerHTML += '<div class="viewer-pfp-placeholder" title="' + escapeHTML(v.username) + '">' + escapeHTML(initial) + '</div>';
+            }
+        });
+    }
+
+    // ── WebSocket ───────────────────────────────────────────────
+    function connectWebSocket() {
+        ws = new WebSocket(WS_URL);
+
+        ws.onopen = function () {
+            console.log('Meadow WS connected');
+        };
+
+        ws.onmessage = function (e) {
+            var data = JSON.parse(e.data);
+
+            if (data.type === 'presence_update') {
+                updateButterflies(data.users);
+            } else if (data.type === 'flower_chat') {
+                if (openFlowerId) {
+                    appendChatMessage(data.message);
+                }
+            } else if (data.type === 'flower_viewers') {
+                if (openFlowerId && data.flower_id === openFlowerId) {
+                    updateFlowerViewers(data.viewers);
+                }
+            }
+        };
+
+        ws.onclose = function () {
+            // Reconnect after 3 seconds
+            setTimeout(connectWebSocket, 3000);
+        };
+    }
+
+    // ── Butterflies ─────────────────────────────────────────────
+
+    // Speed config: pixels per animation frame (16ms)
+    var BUTTERFLY_SPEED_MIN = 0.3;
+    var BUTTERFLY_SPEED_MAX = 2.5;
+    var BUTTERFLY_SPEEDS = [0.3, 0.5, 0.8, 1.0, 1.3, 1.6, 2.0, 2.5];
+
+    function randomSpeed() {
+        return BUTTERFLY_SPEEDS[Math.floor(Math.random() * BUTTERFLY_SPEEDS.length)];
+    }
+
+    function updateButterflies(users) {
+        var currentIds = {};
+
+        users.forEach(function (u) {
+            currentIds[u.id] = true;
+
+            if (!butterflyEls[u.id]) {
+                // Create new butterfly at RANDOM position
+                createButterfly(u);
+            }
+        });
+
+        // Remove butterflies for users no longer present
+        Object.keys(butterflyEls).forEach(function (uid) {
+            uid = parseInt(uid);
+            if (!currentIds[uid]) {
+                if (butterflyEls[uid]) butterflyEls[uid].remove();
+                delete butterflyEls[uid];
+                delete butterflyAnimations[uid];
+            }
+        });
+    }
+
+    function createButterfly(user) {
+        var el = document.createElement('div');
+        el.className = 'butterfly';
+        el.dataset.userId = user.id;
+
+        // RANDOM start position
+        var startX = Math.random() * (window.innerWidth - 50);
+        var startY = Math.random() * (window.innerHeight - 50);
+        el.style.left = startX + 'px';
+        el.style.top  = startY + 'px';
+
+        var avatarHtml;
+        if (user.profile_pic) {
+            avatarHtml = '<img class="butterfly-pfp" src="' + escapeHTML(user.profile_pic) + '" alt="">';
+        } else {
+            var initial = (user.username || '?')[0].toUpperCase();
+            avatarHtml = '<div class="butterfly-pfp-placeholder">' + escapeHTML(initial) + '</div>';
+        }
+
+        el.innerHTML =
+            '<div class="butterfly-body">' +
+                '<div class="butterfly-wing left"></div>' +
+                avatarHtml +
+                '<div class="butterfly-wing right"></div>' +
+            '</div>' +
+            '<span class="butterfly-name">' + escapeHTML(user.username) + '</span>';
+
+        meadowEl.appendChild(el);
+        butterflyEls[user.id] = el;
+
+        // Start flying with varied speed
+        startButterflyFlight(user.id);
+    }
+
+    function startButterflyFlight(userId) {
+        var el = butterflyEls[userId];
+        if (!el) return;
+
+        // Cancel any existing animation
+        if (butterflyAnimations[userId]) {
+            cancelAnimationFrame(butterflyAnimations[userId].raf);
+        }
+
+        var speed = randomSpeed();
+        var angle = Math.random() * Math.PI * 2;
+        var vx = Math.cos(angle) * speed;
+        var vy = Math.sin(angle) * speed;
+        var x = parseFloat(el.style.left) || Math.random() * window.innerWidth;
+        var y = parseFloat(el.style.top) || Math.random() * window.innerHeight;
+
+        // Change direction periodically
+        var dirChangeInterval = 1500 + Math.random() * 3000; // 1.5-4.5 seconds
+        var lastDirChange = Date.now();
+
+        var state = { raf: null, active: true };
+        butterflyAnimations[userId] = state;
+
+        function animate() {
+            if (!state.active) return;
+
+            // Periodically change direction and speed
+            if (Date.now() - lastDirChange > dirChangeInterval) {
+                speed = randomSpeed();
+                angle += (Math.random() - 0.5) * Math.PI; // turn ±90°
+                vx = Math.cos(angle) * speed;
+                vy = Math.sin(angle) * speed;
+                dirChangeInterval = 1500 + Math.random() * 3000;
+                lastDirChange = Date.now();
+            }
+
+            x += vx;
+            y += vy;
+
+            // Bounce off edges
+            var maxX = window.innerWidth - 50;
+            var maxY = window.innerHeight - 50;
+            if (x < 0)    { x = 0;    vx = Math.abs(vx); angle = Math.atan2(vy, vx); }
+            if (x > maxX)  { x = maxX; vx = -Math.abs(vx); angle = Math.atan2(vy, vx); }
+            if (y < 0)    { y = 0;    vy = Math.abs(vy); angle = Math.atan2(vy, vx); }
+            if (y > maxY)  { y = maxY; vy = -Math.abs(vy); angle = Math.atan2(vy, vx); }
+
+            el.style.left = x + 'px';
+            el.style.top  = y + 'px';
+
+            // Flip butterfly based on horizontal direction
+            if (vx < 0) {
+                el.style.transform = 'scaleX(-1)';
+            } else {
+                el.style.transform = 'scaleX(1)';
+            }
+
+            state.raf = requestAnimationFrame(animate);
+        }
+
+        state.raf = requestAnimationFrame(animate);
+    }
+
+    // Animate butterfly to a flower and land
+    function animateButterflyToFlower(userId, flower) {
+        var el = butterflyEls[userId];
+        if (!el) return;
+
+        // Stop free flight
+        if (butterflyAnimations[userId]) {
+            butterflyAnimations[userId].active = false;
+            cancelAnimationFrame(butterflyAnimations[userId].raf);
+        }
+
+        // Target: top of the chat panel (flower's position on screen)
+        var flowerEl = document.querySelector('.flower[data-flower-id="' + flower.id + '"]');
+        var targetX, targetY;
+        if (flowerEl) {
+            var rect = flowerEl.getBoundingClientRect();
+            targetX = rect.left + rect.width / 2 - 18;
+            targetY = rect.top - 30; // land just above the flower
+        } else {
+            targetX = window.innerWidth / 2;
+            targetY = 80;
+        }
+
+        var startX = parseFloat(el.style.left) || 0;
+        var startY = parseFloat(el.style.top) || 0;
+        var duration = 800; // ms
+        var startTime = Date.now();
+
+        function fly() {
+            var t = Math.min((Date.now() - startTime) / duration, 1);
+            // Ease-out
+            var ease = 1 - Math.pow(1 - t, 3);
+
+            var cx = startX + (targetX - startX) * ease;
+            var cy = startY + (targetY - startY) * ease;
+
+            el.style.left = cx + 'px';
+            el.style.top  = cy + 'px';
+
+            if (t < 1) {
+                requestAnimationFrame(fly);
+            } else {
+                // Landed
+                el.classList.add('landed');
+            }
+        }
+
+        requestAnimationFrame(fly);
+    }
+
+    // ── DM / Friend check ───────────────────────────────────────
+    // (Called when a user tries to DM someone from the meadow)
+    window.checkFriendAndDM = function (targetUserId) {
+        fetch(API + 'meadow/friend-check/' + targetUserId + '/', { headers: authHeaders() })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (data.is_friend) {
+                    // Navigate to DM (mobile app handles this)
+                    window.location.href = '/messages/?user_id=' + targetUserId;
+                } else {
+                    // Show friend request prompt
+                    var prompt = document.getElementById('dmPrompt');
+                    prompt.classList.add('open');
+                    prompt.dataset.targetUserId = targetUserId;
+                }
+            });
+    };
+
+    document.getElementById('dmCancel').addEventListener('click', function () {
+        document.getElementById('dmPrompt').classList.remove('open');
+    });
+
+    document.getElementById('dmSendRequest').addEventListener('click', function () {
+        var prompt = document.getElementById('dmPrompt');
+        var targetId = prompt.dataset.targetUserId;
+        // Would call friend request API
+        prompt.classList.remove('open');
+        alert('Friend request sent!');
+    });
+
+    // ── Create Flower ───────────────────────────────────────────
+    document.getElementById('fabCreateFlower').addEventListener('click', function () {
+        var title = window.prompt('Name your flower chat topic:');
+        if (!title) return;
+
+        var types = ['daisy', 'sunflower', 'tulip', 'rose', 'lavender', 'lily'];
+        var flowerType = types[Math.floor(Math.random() * types.length)];
+
+        fetch(API + 'meadow/flowers/', {
+            method: 'POST',
+            headers: authHeaders(),
+            body: JSON.stringify({ title: title, flower_type: flowerType }),
+        })
+            .then(function (r) { return r.json(); })
+            .then(function (newFlower) {
+                flowers.push(newFlower);
+                renderFlowers();
+                openFlowerChat(newFlower);
+            });
+    });
+
+})();
+</script>
+
+</body>
+</html>

@@ -20,3 +20,7 @@ from .feed_views import (
 )
 from .notification_views import UserNotificationViewSet
 from .admin_notification_views import AdminNotificationViewSet
+from .meadow_views import (
+    MeadowFlowerViewSet, MeadowFlowerCommentViewSet,
+    MeadowPresenceView, MeadowFriendCheckView,
+)

@@ -3,8 +3,9 @@ from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from django.db import models
+from django.db.models import Q
 from django.contrib.auth import get_user_model
-from ..models import Message
+from ..models import Message, Friendship
 from ..serializers import MessageSerializer
 
 class MessageViewSet(
@@ -29,11 +30,25 @@ class MessageViewSet(
     def perform_create(self, serializer):
         """
         Sets the sender of a new message to the current user.
+        Only allows messaging users with an accepted friendship.
         """
         recipient_id = self.request.data.get('recipient')
         if recipient_id and recipient_id != self.request.user.id:
             try:
                 recipient = self.request.user.__class__.objects.get(id=recipient_id)
+
+                # Check that an accepted friendship exists between the two users
+                is_friend = Friendship.objects.filter(
+                    Q(from_user=self.request.user, to_user=recipient, status='accepted') |
+                    Q(from_user=recipient, to_user=self.request.user, status='accepted')
+                ).exists()
+
+                if not is_friend:
+                    return Response(
+                        {"detail": "You must be friends with this user to send messages. Send a friend request first."},
+                        status=status.HTTP_403_FORBIDDEN
+                    )
+
                 serializer.save(sender=self.request.user, recipient=recipient)
 
                 # Trigger WebSocket Notification

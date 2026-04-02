@@ -11,12 +11,17 @@ from .views import (
     AdminDisputeViewSet, AdminAdjustView, AdminAuditLogViewSet,
     # Chat Subscriptions + Feed
     ChatSubscriptionViewSet, MySubscriptionsViewSet, FeedViewSet,
+    # Meadow
+    MeadowFlowerViewSet, MeadowFlowerCommentViewSet,
+    MeadowPresenceView, MeadowFriendCheckView,
 )
 from rest_framework.authtoken.views import obtain_auth_token # DRF's built-in login
 from rest_framework.routers import DefaultRouter
 from . import consumers
 from .views.notification_views import UserNotificationViewSet
 from .views.admin_notification_views import AdminNotificationViewSet
+from .views.meadow_views import MeadowFlowerViewSet, MeadowFlowerCommentViewSet
+from .views.calendar_views import CalendarEventViewSet
 
 router = DefaultRouter()
 router.register(r'resources', ResourceViewSet, basename='resource') # Register the ResourceViewSet
@@ -26,6 +31,7 @@ router.register(r'groups', GroupViewSet)
 router.register(r'messages', MessageViewSet, basename='message')
 router.register(r'pins', PinViewSet, basename='pin')
 router.register(r'user-posts', UserPostsViewSet, basename='user-posts')
+router.register(r'events', CalendarEventViewSet, basename='event')
 
 # Marketplace + Time Bank routers
 router.register(r'listings', ServiceListingViewSet, basename='listing')
@@ -56,6 +62,18 @@ feed_router = DefaultRouter()
 feed_router.register(r'feed', FeedViewSet, basename='feed')
 feed_router.register(r'chat-subscriptions', MySubscriptionsViewSet, basename='my-chat-subscriptions')
 
+# Meadow sub-routes
+meadow_router = DefaultRouter()
+meadow_router.register(r'flowers', MeadowFlowerViewSet, basename='meadow-flower')
+meadow_router.register(r'presence', MeadowPresenceView, basename='meadow-presence')
+meadow_router.register(r'friend-check', MeadowFriendCheckView, basename='meadow-friend-check')
+
+# Meadow flower comments (nested under flower)
+meadow_flower_comments = MeadowFlowerCommentViewSet.as_view({
+    'get': 'list',
+    'post': 'create',
+})
+
 # Subscription view instances
 subscription_view = ChatSubscriptionViewSet.as_view({
     'post': 'subscribe',
@@ -83,5 +101,8 @@ urlpatterns = [
     path('groups/<int:group_id>/subscribe/', subscription_view, name='group-subscribe'),
     # Feed + subscriptions list
     path('users/me/', include(feed_router.urls)),
+    # Meadow
+    path('meadow/', include(meadow_router.urls)),
+    path('meadow/flowers/<int:flower_id>/comments/', meadow_flower_comments, name='meadow-flower-comments'),
     path('', include(router.urls)), # Include all router-generated URLs
 ]

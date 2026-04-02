@@ -3,7 +3,7 @@ from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from django.db.models import Q, Avg, Count
+from django.db.models import Q, Count
 from ..serializers import ResourceSerializer, ResourceReviewSerializer
 from ..models import Resource, ResourceRecommendation, ResourceReview
 from ..permissions import IsOwnerOrReadOnlyPublic
@@ -15,10 +15,8 @@ class ResourceViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         user = self.request.user
         
-        # Annotate the queryset with average_rating, rating_count, and recommendation_count
+        # Annotate the queryset with recommendation_count
         queryset = Resource.objects.annotate(
-            average_rating=Avg('ratings__rating'),
-            rating_count=Count('ratings', distinct=True),
             recommendation_count=Count('recommendations', distinct=True),
         )
         
@@ -37,7 +35,8 @@ class ResourceViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
 
-    @action(detail=True, methods=['post'], url_path='recommend')
+    @action(detail=True, methods=['post'], url_path='recommend',
+            permission_classes=[IsAuthenticated])
     def toggle_recommend(self, request, pk=None):
         """Toggle the current user's recommendation (star) on a resource."""
         resource = self.get_object()
@@ -56,7 +55,8 @@ class ResourceViewSet(viewsets.ModelViewSet):
             'recommendation_count': count,
         })
 
-    @action(detail=True, methods=['get', 'post'], url_path='reviews')
+    @action(detail=True, methods=['get', 'post'], url_path='reviews',
+            permission_classes=[IsAuthenticated])
     def reviews(self, request, pk=None):
         """List or create reviews for a resource."""
         resource = self.get_object()

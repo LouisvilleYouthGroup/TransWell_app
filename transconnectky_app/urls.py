@@ -19,6 +19,8 @@ from django.conf import settings
 from django.conf.urls.static import static
 from transconnectky_api.views.feedback_views import feedback_view
 from transconnectky_api.views.marketplace_views import marketplace_view, user_profile_view
+from transconnectky_api.views.meadow_template_view import meadow_view
+from transconnectky_api.views.calendar_views import calendar_view
 
 urlpatterns = [
     path("api/", include("transconnectky_api.urls")),
@@ -29,6 +31,10 @@ urlpatterns = [
     path('marketplace/', marketplace_view, name='marketplace'),
     path('profile/', user_profile_view, name='my-profile'),
     path('profile/<int:user_id>/', user_profile_view, name='user-profile'),
+    # The Meadow
+    path('meadow/', meadow_view, name='meadow'),
+    # Calendar
+    path('calendar/', calendar_view, name='calendar'),
 ]
 
 if settings.DEBUG:

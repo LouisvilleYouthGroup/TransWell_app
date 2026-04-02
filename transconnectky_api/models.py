@@ -578,3 +578,126 @@ class UserNotification(models.Model):
 
     def __str__(self):
         return f"{self.notification.title} → {self.user.username}"
+
+
+# ---------------------------------------------------------------------------
+# Meadow Flower (Temporary Live-Chat Topics)
+# ---------------------------------------------------------------------------
+
+class MeadowFlower(models.Model):
+    """
+    A temporary conversation topic ("flower") in The Meadow.
+    Comments auto-delete after 24 hours of inactivity.
+    The permanent "Say Hi" flower is always present.
+    """
+    FLOWER_CHOICES = [
+        ('say_hi', 'Say Hi'),         # permanent, default flower
+        ('daisy', 'Daisy'),
+        ('sunflower', 'Sunflower'),
+        ('tulip', 'Tulip'),
+        ('rose', 'Rose'),
+        ('lavender', 'Lavender'),
+        ('lily', 'Lily'),
+    ]
+
+    title = models.CharField(max_length=200)
+    flower_type = models.CharField(max_length=20, choices=FLOWER_CHOICES, default='daisy')
+    creator = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='meadow_flowers',
+    )
+    is_permanent = models.BooleanField(
+        default=False,
+        help_text="Permanent flowers (e.g. 'Say Hi') are never auto-deleted.",
+    )
+    # Position in the meadow (percentage 0-100 for responsive layout)
+    position_x = models.FloatField(default=50.0)
+    position_y = models.FloatField(default=50.0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_activity_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-is_permanent', '-last_activity_at']
+
+    def __str__(self):
+        return f"🌸 {self.title} ({'permanent' if self.is_permanent else 'temp'})"
+
+
+class MeadowFlowerComment(models.Model):
+    """A chat message / comment inside a MeadowFlower conversation."""
+    flower = models.ForeignKey(
+        MeadowFlower,
+        on_delete=models.CASCADE,
+        related_name='comments',
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='meadow_comments',
+    )
+    content = models.CharField(max_length=500)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['created_at']
+
+    def __str__(self):
+        return f"{self.user.username}: {self.content[:40]}"
+
+
+# ---------------------------------------------------------------------------
+# Calendar Events
+# ---------------------------------------------------------------------------
+
+class CalendarEvent(models.Model):
+    """A community event displayed on the calendar."""
+    creator = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='created_events',
+    )
+    title = models.CharField(max_length=200)
+    description = models.TextField(blank=True)
+    location = models.CharField(max_length=300, blank=True)
+    start_time = models.DateTimeField()
+    end_time = models.DateTimeField(null=True, blank=True)
+    all_day = models.BooleanField(default=False)
+    color = models.CharField(
+        max_length=7, default='#6366f1',
+        help_text="Hex colour for the calendar dot/chip.",
+    )
+    public = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['start_time']
+        indexes = [
+            models.Index(fields=['start_time']),
+        ]
+
+    def __str__(self):
+        return f"{self.title} ({self.start_time:%b %d %Y})"
+
+
+class EventFavorite(models.Model):
+    """A user's bookmark / favourite on a CalendarEvent."""
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='event_favorites',
+    )
+    event = models.ForeignKey(
+        CalendarEvent,
+        on_delete=models.CASCADE,
+        related_name='favorites',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('user', 'event')
+        ordering = ['event__start_time']
+
+    def __str__(self):
+        return f"{self.user.username} ★ {self.event.title}"

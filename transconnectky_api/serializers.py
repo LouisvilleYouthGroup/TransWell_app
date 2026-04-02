@@ -7,6 +7,8 @@ from .models import (
     ChatSubscription, FeedEvent,
     Notification, UserNotification,
     ResourceRecommendation, ResourceReview,
+    MeadowFlower, MeadowFlowerComment,
+    CalendarEvent, EventFavorite,
 )
 User = get_user_model()
 
@@ -137,8 +139,6 @@ class ResourceSerializer(serializers.ModelSerializer):
     
     # New fields
     tags = serializers.SerializerMethodField()
-    average_rating = serializers.FloatField(read_only=True)
-    rating_count = serializers.IntegerField(read_only=True)
     recommendation_count = serializers.IntegerField(read_only=True)
     is_recommended = serializers.SerializerMethodField()
     reviews = ResourceReviewSerializer(many=True, read_only=True)
@@ -147,10 +147,10 @@ class ResourceSerializer(serializers.ModelSerializer):
         model = Resource
         fields = (
             'id', 'user', 'name', 'type', 'url', 'pub_date', 'public',
-            'description', 'provider', 'tags', 'average_rating', 'rating_count',
+            'description', 'provider', 'tags',
             'recommendation_count', 'is_recommended', 'reviews',
         )
-        read_only_fields = ('user', 'pub_date', 'average_rating', 'rating_count',
+        read_only_fields = ('user', 'pub_date',
                             'recommendation_count', 'is_recommended')
 
     def get_tags(self, obj):
@@ -575,3 +575,77 @@ class AudiencePreviewSerializer(serializers.Serializer):
     )
     count = serializers.IntegerField(read_only=True)
     users = serializers.ListField(read_only=True)
+
+
+# ---------------------------------------------------------------------------
+# Meadow Flower Serializers
+# ---------------------------------------------------------------------------
+
+class MeadowFlowerCommentSerializer(serializers.ModelSerializer):
+    username = serializers.ReadOnlyField(source='user.username')
+    user_id = serializers.ReadOnlyField(source='user.id')
+    profile_pic = serializers.ImageField(source='user.profile_pic', read_only=True)
+
+    class Meta:
+        model = MeadowFlowerComment
+        fields = ('id', 'flower', 'user_id', 'username', 'profile_pic', 'content', 'created_at')
+        read_only_fields = ('user', 'created_at')
+
+
+class MeadowFlowerSerializer(serializers.ModelSerializer):
+    creator_username = serializers.ReadOnlyField(source='creator.username')
+    creator_id = serializers.ReadOnlyField(source='creator.id')
+    creator_profile_pic = serializers.ImageField(source='creator.profile_pic', read_only=True)
+    comments = MeadowFlowerCommentSerializer(many=True, read_only=True)
+    comment_count = serializers.SerializerMethodField()
+    viewers = serializers.SerializerMethodField()
+
+    class Meta:
+        model = MeadowFlower
+        fields = (
+            'id', 'title', 'flower_type', 'creator_id', 'creator_username',
+            'creator_profile_pic', 'is_permanent',
+            'position_x', 'position_y',
+            'created_at', 'last_activity_at',
+            'comments', 'comment_count', 'viewers',
+        )
+        read_only_fields = ('creator', 'is_permanent', 'last_activity_at', 'created_at')
+
+    def get_comment_count(self, obj):
+        return obj.comments.count()
+
+    def get_viewers(self, obj):
+        """Return list of users currently viewing this flower (from context)."""
+        viewer_data = self.context.get('flower_viewers', {})
+        return viewer_data.get(obj.id, [])
+
+
+# ---------------------------------------------------------------------------
+# Calendar Event Serializers
+# ---------------------------------------------------------------------------
+
+class CalendarEventSerializer(serializers.ModelSerializer):
+    creator_username = serializers.ReadOnlyField(source='creator.username')
+    creator_profile_pic = serializers.ImageField(source='creator.profile_pic', read_only=True)
+    favorite_count = serializers.SerializerMethodField()
+    is_favorited = serializers.SerializerMethodField()
+
+    class Meta:
+        model = CalendarEvent
+        fields = (
+            'id', 'creator', 'creator_username', 'creator_profile_pic',
+            'title', 'description', 'location',
+            'start_time', 'end_time', 'all_day', 'color', 'public',
+            'favorite_count', 'is_favorited',
+            'created_at', 'updated_at',
+        )
+        read_only_fields = ('creator', 'created_at', 'updated_at')
+
+    def get_favorite_count(self, obj):
+        return obj.favorites.count()
+
+    def get_is_favorited(self, obj):
+        request = self.context.get('request')
+        if request and request.user.is_authenticated:
+            return obj.favorites.filter(user=request.user).exists()
+        return False

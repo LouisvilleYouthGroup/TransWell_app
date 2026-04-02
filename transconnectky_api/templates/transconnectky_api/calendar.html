@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TransWell — Calendar</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+            line-height: 1.5;
+        }
+
+        /* ── Nav ─────────────────────────────────────────────────── */
+        .cal-nav {
+            background: #fff;
+            border-bottom: 1px solid #e2e8f0;
+            position: sticky; top: 0; z-index: 100;
+        }
+        .cal-nav-inner {
+            max-width: 800px; margin: 0 auto; padding: 0 16px;
+            height: 56px; display: flex; align-items: center; gap: 16px;
+        }
+        .cal-logo { font-weight: 700; font-size: 18px; color: #6366f1; text-decoration: none; }
+        .cal-nav-links { display: flex; gap: 12px; margin-left: auto; }
+        .cal-nav-links a {
+            color: #64748b; text-decoration: none; font-size: 13px;
+            font-weight: 500; padding: 6px 10px; border-radius: 8px;
+        }
+        .cal-nav-links a:hover { background: #f1f5f9; color: #1e293b; }
+
+        /* ── Favourites strip ────────────────────────────────────── */
+        .fav-section {
+            max-width: 800px; margin: 16px auto 0; padding: 0 16px;
+        }
+        .fav-header {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .fav-header h2 {
+            font-size: 15px; font-weight: 700; color: #1e293b;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .fav-header h2 .star { color: #eab308; }
+        .fav-see-more {
+            font-size: 13px; font-weight: 600; color: #6366f1;
+            text-decoration: none; cursor: pointer; background: none; border: none;
+        }
+        .fav-see-more:hover { text-decoration: underline; }
+
+        .fav-list { display: flex; flex-direction: column; gap: 8px; }
+
+        .fav-card {
+            display: flex; align-items: center; gap: 12px;
+            background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;
+            padding: 12px 14px; cursor: pointer;
+            transition: box-shadow .15s, border-color .15s;
+        }
+        .fav-card:hover { border-color: #c7d2fe; box-shadow: 0 2px 8px rgba(99,102,241,0.08); }
+
+        .fav-date-chip {
+            min-width: 48px; text-align: center; background: #6366f1; color: #fff;
+            border-radius: 10px; padding: 6px 8px; line-height: 1.1;
+        }
+        .fav-date-month { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+        .fav-date-day   { font-size: 20px; font-weight: 800; }
+
+        .fav-info { flex: 1; min-width: 0; }
+        .fav-title {
+            font-size: 14px; font-weight: 600; color: #1e293b;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .fav-meta { font-size: 12px; color: #64748b; margin-top: 1px; }
+
+        .fav-unfav {
+            background: none; border: none; font-size: 18px; cursor: pointer;
+            color: #eab308; padding: 4px; flex-shrink: 0;
+        }
+        .fav-unfav:hover { transform: scale(1.2); }
+
+        .fav-empty {
+            text-align: center; color: #94a3b8; font-size: 13px;
+            padding: 16px; background: #fff; border-radius: 12px;
+            border: 1px dashed #e2e8f0;
+        }
+
+        /* ── Calendar ────────────────────────────────────────────── */
+        .cal-section {
+            max-width: 800px; margin: 20px auto 0; padding: 0 16px 80px;
+        }
+
+        .cal-month-nav {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        .cal-month-label {
+            font-size: 18px; font-weight: 700; color: #1e293b;
+        }
+        .cal-month-btn {
+            background: #fff; border: 1px solid #e2e8f0; border-radius: 8px;
+            width: 36px; height: 36px; display: flex; align-items: center;
+            justify-content: center; cursor: pointer; font-size: 16px; color: #64748b;
+        }
+        .cal-month-btn:hover { background: #f1f5f9; color: #1e293b; }
+
+        .cal-grid {
+            display: grid; grid-template-columns: repeat(7, 1fr);
+            gap: 2px; background: #e2e8f0; border-radius: 12px; overflow: hidden;
+        }
+
+        .cal-dow {
+            background: #f1f5f9; text-align: center; font-size: 11px;
+            font-weight: 700; color: #64748b; padding: 8px 0;
+            text-transform: uppercase; letter-spacing: .5px;
+        }
+
+        .cal-cell {
+            background: #fff; min-height: 72px; padding: 6px;
+            position: relative; cursor: pointer;
+            transition: background .15s;
+        }
+        .cal-cell:hover { background: #f8fafc; }
+        .cal-cell.other-month { background: #fafafa; }
+        .cal-cell.other-month .cal-day-num { color: #cbd5e1; }
+        .cal-cell.today { background: #eef2ff; }
+
+        .cal-day-num {
+            font-size: 12px; font-weight: 600; color: #475569;
+        }
+        .cal-cell.today .cal-day-num {
+            background: #6366f1; color: #fff; width: 22px; height: 22px;
+            border-radius: 50%; display: flex; align-items: center;
+            justify-content: center; font-size: 11px;
+        }
+
+        .cal-dots {
+            display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px;
+        }
+        .cal-dot {
+            width: 7px; height: 7px; border-radius: 50%;
+        }
+
+        .cal-event-chip {
+            font-size: 10px; font-weight: 600; padding: 1px 5px;
+            border-radius: 4px; color: #fff; margin-top: 2px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            max-width: 100%; display: block;
+        }
+
+        /* ── Event detail modal ──────────────────────────────────── */
+        .event-modal-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.35); z-index: 200;
+            align-items: center; justify-content: center;
+        }
+        .event-modal-overlay.open { display: flex; }
+
+        .event-modal {
+            background: #fff; border-radius: 16px; max-width: 420px;
+            width: 90%; max-height: 80vh; overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            padding: 24px; position: relative;
+            animation: modalIn .2s ease;
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: translateY(20px) scale(.97); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .event-modal-close {
+            position: absolute; top: 14px; right: 14px;
+            background: none; border: none; font-size: 20px;
+            cursor: pointer; color: #94a3b8;
+        }
+        .event-modal h2 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+        .event-modal-date { color: #6366f1; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+        .event-modal-location { color: #64748b; font-size: 13px; margin-bottom: 10px; }
+        .event-modal-desc { font-size: 14px; color: #334155; line-height: 1.6; margin-bottom: 16px; }
+        .event-modal-fav {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: #fef9c3; color: #854d0e; border: 1px solid #fde68a;
+            border-radius: 10px; padding: 8px 16px; font-weight: 600;
+            font-size: 14px; cursor: pointer;
+        }
+        .event-modal-fav:hover { background: #fef08a; }
+        .event-modal-fav.active { background: #eab308; color: #fff; border-color: #eab308; }
+
+        /* ── All-favorites overlay ───────────────────────────────── */
+        .all-fav-overlay {
+            display: none; position: fixed; inset: 0;
+            background: #f8fafc; z-index: 150; overflow-y: auto;
+        }
+        .all-fav-overlay.open { display: block; }
+
+        .all-fav-header {
+            position: sticky; top: 0; background: #fff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 14px 16px; display: flex; align-items: center; gap: 12px;
+            z-index: 10;
+        }
+        .all-fav-back {
+            background: none; border: none; font-size: 20px;
+            cursor: pointer; color: #64748b;
+        }
+        .all-fav-title { font-size: 17px; font-weight: 700; }
+
+        .all-fav-list {
+            max-width: 600px; margin: 16px auto; padding: 0 16px;
+            display: flex; flex-direction: column; gap: 8px;
+        }
+
+        /* ── FAB ─────────────────────────────────────────────────── */
+        .fab-add-event {
+            position: fixed; bottom: 24px; right: 24px; z-index: 50;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: #fff; border: none; border-radius: 50%;
+            width: 56px; height: 56px; font-size: 28px; cursor: pointer;
+            box-shadow: 0 4px 20px rgba(99,102,241,0.45);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .fab-add-event:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 28px rgba(99,102,241,0.55);
+        }
+    </style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav class="cal-nav">
+    <div class="cal-nav-inner">
+        <a href="/" class="cal-logo">TransWell</a>
+        <div class="cal-nav-links">
+            <a href="/meadow/">Meadow</a>
+            <a href="/marketplace/">Marketplace</a>
+            <a href="/calendar/" style="color:#6366f1;">Calendar</a>
+        </div>
+    </div>
+</nav>
+
+<!-- ★ Favourites Strip -->
+<section class="fav-section" id="favSection">
+    <div class="fav-header">
+        <h2><span class="star">★</span> Upcoming Favourites</h2>
+        <button class="fav-see-more" id="favSeeMore" style="display:none;">See all →</button>
+    </div>
+    <div class="fav-list" id="favList">
+        <div class="fav-empty">You haven't starred any upcoming events yet.</div>
+    </div>
+</section>
+
+<!-- Monthly Calendar -->
+<section class="cal-section">
+    <div class="cal-month-nav">
+        <button class="cal-month-btn" id="prevMonth">‹</button>
+        <span class="cal-month-label" id="monthLabel"></span>
+        <button class="cal-month-btn" id="nextMonth">›</button>
+    </div>
+    <div class="cal-grid" id="calGrid">
+        <!-- Rendered by JS -->
+    </div>
+</section>
+
+<!-- Event Detail Modal -->
+<div class="event-modal-overlay" id="eventModalOverlay">
+    <div class="event-modal" id="eventModal">
+        <button class="event-modal-close" id="eventModalClose">✕</button>
+        <h2 id="eventModalTitle"></h2>
+        <div class="event-modal-date" id="eventModalDate"></div>
+        <div class="event-modal-location" id="eventModalLocation"></div>
+        <div class="event-modal-desc" id="eventModalDesc"></div>
+        <button class="event-modal-fav" id="eventModalFav">★ Favourite</button>
+    </div>
+</div>
+
+<!-- All-Favourites Screen -->
+<div class="all-fav-overlay" id="allFavOverlay">
+    <div class="all-fav-header">
+        <button class="all-fav-back" id="allFavBack">← </button>
+        <span class="all-fav-title">All Starred Events</span>
+    </div>
+    <div class="all-fav-list" id="allFavList"></div>
+</div>
+
+<!-- FAB -->
+<button class="fab-add-event" id="fabAddEvent" title="Add event">+</button>
+
+<script>
+(function () {
+    'use strict';
+
+    var API = '/api/';
+    var MONTHS = ['January','February','March','April','May','June',
+                  'July','August','September','October','November','December'];
+    var DAYS   = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+    function authHeaders() {
+        var token = localStorage.getItem('tcky_token') || '';
+        return {
+            'Content-Type': 'application/json',
+            'Authorization': token ? 'Token ' + token : '',
+        };
+    }
+
+    function escapeHTML(s) {
+        var d = document.createElement('div');
+        d.textContent = s || '';
+        return d.innerHTML;
+    }
+
+    function formatTime(iso) {
+        if (!iso) return '';
+        var d = new Date(iso);
+        return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    }
+
+    function formatDateRange(ev) {
+        var s = new Date(ev.start_time);
+        var label = s.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+        if (ev.all_day) return label + ' · All day';
+        label += ' · ' + formatTime(ev.start_time);
+        if (ev.end_time) label += ' – ' + formatTime(ev.end_time);
+        return label;
+    }
+
+    // ── State ───────────────────────────────────────────────────
+    var viewYear = new Date().getFullYear();
+    var viewMonth = new Date().getMonth(); // 0-indexed
+    var monthEvents = []; // events for the displayed month
+    var openEventData = null;
+
+    // ── Init ────────────────────────────────────────────────────
+    loadFavorites();
+    renderCalendar();
+    loadMonthEvents();
+
+    // ── Favourites ──────────────────────────────────────────────
+    function loadFavorites() {
+        fetch(API + 'events/my-favorites/?limit=5', { headers: authHeaders() })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                renderFavorites(data.results, data.has_more);
+            })
+            .catch(function () {
+                // Not logged in or no events
+            });
+    }
+
+    function renderFavorites(events, hasMore) {
+        var list = document.getElementById('favList');
+        var btn  = document.getElementById('favSeeMore');
+
+        if (!events || events.length === 0) {
+            list.innerHTML = '<div class="fav-empty">You haven\'t starred any upcoming events yet.</div>';
+            btn.style.display = 'none';
+            return;
+        }
+
+        btn.style.display = hasMore ? 'inline' : 'none';
+
+        list.innerHTML = events.map(function (ev) {
+            var d = new Date(ev.start_time);
+            return '<div class="fav-card" data-event-id="' + ev.id + '">' +
+                '<div class="fav-date-chip" style="background:' + escapeHTML(ev.color) + '">' +
+                    '<div class="fav-date-month">' + MONTHS[d.getMonth()].slice(0,3) + '</div>' +
+                    '<div class="fav-date-day">' + d.getDate() + '</div>' +
+                '</div>' +
+                '<div class="fav-info">' +
+                    '<div class="fav-title">' + escapeHTML(ev.title) + '</div>' +
+                    '<div class="fav-meta">' + formatDateRange(ev) +
+                        (ev.location ? ' · ' + escapeHTML(ev.location) : '') + '</div>' +
+                '</div>' +
+                '<button class="fav-unfav" data-event-id="' + ev.id + '" title="Remove favourite">★</button>' +
+            '</div>';
+        }).join('');
+
+        // Click card → detail
+        list.querySelectorAll('.fav-card').forEach(function (el) {
+            el.addEventListener('click', function (e) {
+                if (e.target.closest('.fav-unfav')) return;
+                var id = parseInt(el.dataset.eventId);
+                var ev = events.find(function (x) { return x.id === id; });
+                if (ev) openEventModal(ev);
+            });
+        });
+
+        // Unfavourite button
+        list.querySelectorAll('.fav-unfav').forEach(function (btn) {
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                toggleFavorite(parseInt(btn.dataset.eventId), function () {
+                    loadFavorites();
+                    loadMonthEvents(); // refresh calendar dots
+                });
+            });
+        });
+    }
+
+    // "See all" button
+    document.getElementById('favSeeMore').addEventListener('click', function () {
+        fetch(API + 'events/all-favorites/', { headers: authHeaders() })
+            .then(function (r) { return r.json(); })
+            .then(function (events) {
+                renderAllFavorites(events);
+                document.getElementById('allFavOverlay').classList.add('open');
+            });
+    });
+
+    document.getElementById('allFavBack').addEventListener('click', function () {
+        document.getElementById('allFavOverlay').classList.remove('open');
+    });
+
+    function renderAllFavorites(events) {
+        var list = document.getElementById('allFavList');
+        if (events.length === 0) {
+            list.innerHTML = '<div class="fav-empty">No starred events.</div>';
+            return;
+        }
+        list.innerHTML = events.map(function (ev) {
+            var d = new Date(ev.start_time);
+            return '<div class="fav-card" data-event-id="' + ev.id + '">' +
+                '<div class="fav-date-chip" style="background:' + escapeHTML(ev.color) + '">' +
+                    '<div class="fav-date-month">' + MONTHS[d.getMonth()].slice(0,3) + '</div>' +
+                    '<div class="fav-date-day">' + d.getDate() + '</div>' +
+                '</div>' +
+                '<div class="fav-info">' +
+                    '<div class="fav-title">' + escapeHTML(ev.title) + '</div>' +
+                    '<div class="fav-meta">' + formatDateRange(ev) +
+                        (ev.location ? ' · ' + escapeHTML(ev.location) : '') + '</div>' +
+                '</div>' +
+            '</div>';
+        }).join('');
+
+        list.querySelectorAll('.fav-card').forEach(function (el) {
+            el.addEventListener('click', function () {
+                var id = parseInt(el.dataset.eventId);
+                var ev = events.find(function (x) { return x.id === id; });
+                if (ev) openEventModal(ev);
+            });
+        });
+    }
+
+    // ── Monthly calendar grid ───────────────────────────────────
+    function renderCalendar() {
+        var label = document.getElementById('monthLabel');
+        label.textContent = MONTHS[viewMonth] + ' ' + viewYear;
+
+        var grid = document.getElementById('calGrid');
+        grid.innerHTML = '';
+
+        // Day-of-week headers
+        DAYS.forEach(function (d) {
+            grid.innerHTML += '<div class="cal-dow">' + d + '</div>';
+        });
+
+        var firstDay = new Date(viewYear, viewMonth, 1).getDay();
+        var daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+        var daysInPrev  = new Date(viewYear, viewMonth, 0).getDate();
+        var today = new Date();
+
+        // Prev month filler
+        for (var p = firstDay - 1; p >= 0; p--) {
+            grid.innerHTML += '<div class="cal-cell other-month" data-date="">' +
+                '<span class="cal-day-num">' + (daysInPrev - p) + '</span></div>';
+        }
+
+        // Current month
+        for (var d = 1; d <= daysInMonth; d++) {
+            var isToday = (d === today.getDate() && viewMonth === today.getMonth() && viewYear === today.getFullYear());
+            var dateStr = viewYear + '-' + String(viewMonth + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+            grid.innerHTML += '<div class="cal-cell' + (isToday ? ' today' : '') + '" data-date="' + dateStr + '">' +
+                '<span class="cal-day-num">' + d + '</span>' +
+                '<div class="cal-dots" id="dots-' + dateStr + '"></div>' +
+            '</div>';
+        }
+
+        // Next month filler
+        var totalCells = firstDay + daysInMonth;
+        var remaining = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+        for (var n = 1; n <= remaining; n++) {
+            grid.innerHTML += '<div class="cal-cell other-month" data-date="">' +
+                '<span class="cal-day-num">' + n + '</span></div>';
+        }
+
+        // Click on day cell → filter events
+        grid.querySelectorAll('.cal-cell[data-date]').forEach(function (cell) {
+            cell.addEventListener('click', function () {
+                var date = cell.dataset.date;
+                if (!date) return;
+                var dayEvents = monthEvents.filter(function (ev) {
+                    return ev.start_time.slice(0, 10) === date;
+                });
+                if (dayEvents.length === 1) {
+                    openEventModal(dayEvents[0]);
+                } else if (dayEvents.length > 1) {
+                    // Show first one; TODO: day detail view
+                    openEventModal(dayEvents[0]);
+                }
+            });
+        });
+    }
+
+    function loadMonthEvents() {
+        var url = API + 'events/?year=' + viewYear + '&month=' + (viewMonth + 1);
+        fetch(url, { headers: authHeaders() })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                monthEvents = data;
+                placeEventDots();
+            });
+    }
+
+    function placeEventDots() {
+        // Clear existing dots/chips
+        document.querySelectorAll('.cal-dots').forEach(function (el) { el.innerHTML = ''; });
+
+        monthEvents.forEach(function (ev) {
+            var dateStr = ev.start_time.slice(0, 10);
+            var container = document.getElementById('dots-' + dateStr);
+            if (!container) return;
+
+            var chip = document.createElement('span');
+            chip.className = 'cal-event-chip';
+            chip.style.background = ev.color || '#6366f1';
+            chip.textContent = ev.title;
+            chip.title = ev.title;
+            container.appendChild(chip);
+        });
+    }
+
+    // Month navigation
+    document.getElementById('prevMonth').addEventListener('click', function () {
+        viewMonth--;
+        if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+        renderCalendar();
+        loadMonthEvents();
+    });
+    document.getElementById('nextMonth').addEventListener('click', function () {
+        viewMonth++;
+        if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+        renderCalendar();
+        loadMonthEvents();
+    });
+
+    // ── Event detail modal ──────────────────────────────────────
+    function openEventModal(ev) {
+        openEventData = ev;
+        document.getElementById('eventModalTitle').textContent = ev.title;
+        document.getElementById('eventModalDate').textContent = formatDateRange(ev);
+        document.getElementById('eventModalLocation').textContent = ev.location || '';
+        document.getElementById('eventModalDesc').textContent = ev.description || '';
+
+        var favBtn = document.getElementById('eventModalFav');
+        if (ev.is_favorited) {
+            favBtn.classList.add('active');
+            favBtn.textContent = '★ Favourited';
+        } else {
+            favBtn.classList.remove('active');
+            favBtn.textContent = '☆ Favourite';
+        }
+
+        document.getElementById('eventModalOverlay').classList.add('open');
+    }
+
+    document.getElementById('eventModalClose').addEventListener('click', function () {
+        document.getElementById('eventModalOverlay').classList.remove('open');
+    });
+    document.getElementById('eventModalOverlay').addEventListener('click', function (e) {
+        if (e.target === this) this.classList.remove('open');
+    });
+
+    document.getElementById('eventModalFav').addEventListener('click', function () {
+        if (!openEventData) return;
+        toggleFavorite(openEventData.id, function (res) {
+            openEventData.is_favorited = res.favorited;
+            var favBtn = document.getElementById('eventModalFav');
+            if (res.favorited) {
+                favBtn.classList.add('active');
+                favBtn.textContent = '★ Favourited';
+            } else {
+                favBtn.classList.remove('active');
+                favBtn.textContent = '☆ Favourite';
+            }
+            loadFavorites();
+            loadMonthEvents();
+        });
+    });
+
+    function toggleFavorite(eventId, cb) {
+        fetch(API + 'events/' + eventId + '/favorite/', {
+            method: 'POST',
+            headers: authHeaders(),
+        })
+            .then(function (r) { return r.json(); })
+            .then(function (data) { if (cb) cb(data); });
+    }
+
+    // ── Create event (simple prompt) ────────────────────────────
+    document.getElementById('fabAddEvent').addEventListener('click', function () {
+        var title = window.prompt('Event title:');
+        if (!title) return;
+        var dateStr = window.prompt('Start date & time (YYYY-MM-DD HH:MM):', viewYear + '-' + String(viewMonth+1).padStart(2,'0') + '-15 18:00');
+        if (!dateStr) return;
+        var location = window.prompt('Location (optional):') || '';
+        var description = window.prompt('Description (optional):') || '';
+
+        fetch(API + 'events/', {
+            method: 'POST',
+            headers: authHeaders(),
+            body: JSON.stringify({
+                title: title,
+                start_time: new Date(dateStr).toISOString(),
+                location: location,
+                description: description,
+                public: true,
+            }),
+        })
+            .then(function (r) { return r.json(); })
+            .then(function () { loadMonthEvents(); });
+    });
+
+})();
+</script>
+
+</body>
+</html>
