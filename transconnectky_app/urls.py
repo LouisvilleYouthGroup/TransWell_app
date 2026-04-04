@@ -21,9 +21,12 @@ from transconnectky_api.views.feedback_views import feedback_view
 from transconnectky_api.views.marketplace_views import marketplace_view, user_profile_view
 from transconnectky_api.views.meadow_template_view import meadow_view
 from transconnectky_api.views.calendar_views import calendar_view
+from transconnectky_api.views.admin_notification_portal_view import admin_notifications_view
 
 urlpatterns = [
     path("api/", include("transconnectky_api.urls")),
+    # Admin Notification Portal (must be before admin/ catch-all)
+    path('admin/notifications/', admin_notifications_view, name='admin-notifications-portal'),
     path('admin/', admin.site.urls),
     path('api-auth/', include('rest_framework.urls', namespace='rest_framework')),
     path('feedback/', feedback_view, name='feedback'),

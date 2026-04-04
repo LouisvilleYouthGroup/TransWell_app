@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TransWell — Admin Notifications</title>
+    <link rel="stylesheet" href="/static/css/timebank.css">
+    <link rel="stylesheet" href="/static/css/admin-notifications.css">
+</head>
+<body>
+
+<!-- ── Top Nav ─────────────────────────────────────────────────────── -->
+<nav class="tcky-nav">
+    <div class="tcky-nav-inner">
+        <a href="/" class="tcky-logo">TransWell</a>
+        <div class="tcky-nav-links">
+            <a href="/marketplace/">Marketplace</a>
+            <a href="/admin/">Django Admin</a>
+            <a href="/admin/notifications/" class="active">Send Notifications</a>
+        </div>
+    </div>
+</nav>
+
+<!-- ── Hero ─────────────────────────────────────────────────────────── -->
+<header class="tcky-hero">
+    <h1>Send Notification</h1>
+    <p>Compose and send notifications to all users or specific groups</p>
+</header>
+
+<!-- ── Main Content ────────────────────────────────────────────────── -->
+<main class="tcky-main an-main">
+
+    <!-- ── Compose Panel ───────────────────────────────────────────── -->
+    <section class="an-compose-panel">
+        <h2 class="an-section-title">Compose Notification</h2>
+
+        <form id="notification-form" class="an-form" autocomplete="off">
+            <!-- Title -->
+            <div class="an-field">
+                <label for="notif-title" class="an-label">Title</label>
+                <input id="notif-title" type="text" class="tcky-input an-input" maxlength="200"
+                       placeholder="Notification title…" required>
+            </div>
+
+            <!-- Body -->
+            <div class="an-field">
+                <label for="notif-body" class="an-label">Message</label>
+                <textarea id="notif-body" class="tcky-input an-textarea" rows="4"
+                          placeholder="Write your notification message…" required></textarea>
+            </div>
+
+            <!-- Priority -->
+            <div class="an-field">
+                <label class="an-label">Priority</label>
+                <div class="an-radio-group">
+                    <label class="an-radio-option">
+                        <input type="radio" name="priority" value="low"> Low
+                    </label>
+                    <label class="an-radio-option">
+                        <input type="radio" name="priority" value="normal" checked> Normal
+                    </label>
+                    <label class="an-radio-option">
+                        <input type="radio" name="priority" value="high"> High
+                    </label>
+                </div>
+            </div>
+
+            <!-- Audience -->
+            <div class="an-field">
+                <label class="an-label">Audience</label>
+                <div class="an-audience-grid" id="audience-grid">
+                    <!-- Dynamically populated -->
+                    <div class="an-loading-sm">Loading user types…</div>
+                </div>
+            </div>
+
+            <!-- Custom Recipients (shown only when audience = custom) -->
+            <div class="an-field" id="custom-recipients-field" style="display:none;">
+                <label for="custom-search" class="an-label">Select Recipients</label>
+                <input id="custom-search" type="text" class="tcky-input an-input"
+                       placeholder="Search users by username…">
+                <div id="custom-search-results" class="an-search-results" style="display:none;"></div>
+                <div id="selected-recipients" class="an-selected-pills"></div>
+            </div>
+
+            <!-- Preview Banner -->
+            <div id="preview-banner" class="an-preview-banner" style="display:none;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                <span id="preview-count">0</span> recipient(s) will receive this notification
+            </div>
+
+            <!-- Actions -->
+            <div class="an-actions">
+                <button type="button" id="btn-preview" class="tcky-btn an-btn-secondary">
+                    Preview Recipients
+                </button>
+                <button type="submit" id="btn-send" class="tcky-btn tcky-btn-primary an-btn-send">
+                    Send Notification
+                </button>
+            </div>
+        </form>
+
+        <!-- Success / Error Toast -->
+        <div id="toast" class="an-toast" style="display:none;"></div>
+    </section>
+
+    <!-- ── Sent Notifications History ──────────────────────────────── -->
+    <section class="an-history-panel">
+        <h2 class="an-section-title">Sent Notifications</h2>
+        <div id="history-list" class="an-history-list">
+            <div class="an-loading-sm" id="history-loading">
+                <div class="tcky-spinner"></div>
+                <span>Loading history…</span>
+            </div>
+        </div>
+        <div id="no-history" class="tcky-empty" style="display:none;">
+            <p>No notifications sent yet.</p>
+        </div>
+    </section>
+
+</main>
+
+<script src="/static/js/admin-notifications.js"></script>
+</body>
+</html>
