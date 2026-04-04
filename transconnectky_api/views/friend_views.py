@@ -11,6 +11,26 @@ from ..models import Friendship
 
 User = get_user_model()
 
+
+class FriendListView(APIView):
+    """Return the authenticated user's accepted friends."""
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+        friends_from = User.objects.filter(
+            friendship_requests_sent__to_user=user,
+            friendship_requests_sent__status='accepted',
+        )
+        friends_to = User.objects.filter(
+            friendship_requests_received__from_user=user,
+            friendship_requests_received__status='accepted',
+        )
+        all_friends = (friends_from | friends_to).distinct()
+        serializer = FriendSerializer(all_friends, many=True)
+        return Response(serializer.data)
+
+
 class UserSearchAPIView(generics.ListAPIView):
     """
     API endpoint to search for users who are NOT currently friends 

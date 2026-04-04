@@ -5,7 +5,7 @@ from .post_views import PostViewSet, UserPostsViewSet
 from .comment_views import CommentViewSet
 from .group_views import GroupViewSet
 from .message_views import MessageViewSet
-from .friend_views import UserSearchAPIView, FriendRequestAPIView
+from .friend_views import UserSearchAPIView, FriendRequestAPIView, FriendListView
 from .pin_views import PinViewSet
 from .listing_views import ServiceListingViewSet
 from .timebank_views import (

@@ -4,7 +4,7 @@ from .views import (
     UserSignUpView, UserLoginView, UserLogoutView, TestTokenView,
     UserUpdateView, ResourceViewSet, PostViewSet, UserPostsViewSet,
     CommentViewSet, GroupViewSet, MessageViewSet, UserSearchAPIView,
-    FriendRequestAPIView, UserListView, PinViewSet,
+    FriendRequestAPIView, FriendListView, UserListView, PinViewSet,
     # Time Bank + Marketplace
     ServiceListingViewSet, ExchangeViewSet,
     TimeWalletView, TimeTransactionViewSet, TimeBankSummaryView, TransferView,
@@ -88,6 +88,7 @@ urlpatterns = [
     path('test-token/', TestTokenView.as_view(), name='test-token'),
     path('profile/', UserUpdateView.as_view(), name='user-profile-update'),
     path('api-token-auth/', obtain_auth_token, name='api_token_auth'),
+    path('friends/', FriendListView.as_view(), name='friend-list'),
     path('friends/search/', UserSearchAPIView.as_view(), name='user-search'),
     path('friends/requests/', FriendRequestAPIView.as_view(), name='friend-requests'),
     path('users/', UserListView.as_view(), name='user-list'),
