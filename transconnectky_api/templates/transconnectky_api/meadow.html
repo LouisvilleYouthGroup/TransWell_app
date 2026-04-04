@@ -774,11 +774,9 @@
         el.className = 'butterfly';
         el.dataset.userId = user.id;
 
-        // RANDOM start position
-        var startX = Math.random() * (window.innerWidth - 50);
-        var startY = Math.random() * (window.innerHeight - 50);
-        el.style.left = startX + 'px';
-        el.style.top  = startY + 'px';
+        // RANDOM start position (percentage-based for reliable dispersal)
+        el.style.left = (10 + Math.random() * 75) + '%';
+        el.style.top  = (10 + Math.random() * 70) + '%';
 
         var avatarHtml;
         if (user.profile_pic) {
@@ -816,8 +814,13 @@
         var angle = Math.random() * Math.PI * 2;
         var vx = Math.cos(angle) * speed;
         var vy = Math.sin(angle) * speed;
-        var x = parseFloat(el.style.left) || Math.random() * window.innerWidth;
-        var y = parseFloat(el.style.top) || Math.random() * window.innerHeight;
+        // Convert percentage position to pixels for animation
+        var rect = meadowEl.getBoundingClientRect();
+        var x = el.offsetLeft || Math.random() * rect.width;
+        var y = el.offsetTop  || Math.random() * rect.height;
+        // Switch to pixel positioning for smooth animation
+        el.style.left = x + 'px';
+        el.style.top  = y + 'px';
 
         // Change direction periodically
         var dirChangeInterval = 1500 + Math.random() * 3000; // 1.5-4.5 seconds
@@ -843,8 +846,8 @@
             y += vy;
 
             // Bounce off edges
-            var maxX = window.innerWidth - 50;
-            var maxY = window.innerHeight - 50;
+            var maxX = meadowEl.clientWidth - 50;
+            var maxY = meadowEl.clientHeight - 50;
             if (x < 0)    { x = 0;    vx = Math.abs(vx); angle = Math.atan2(vy, vx); }
             if (x > maxX)  { x = maxX; vx = -Math.abs(vx); angle = Math.atan2(vy, vx); }
             if (y < 0)    { y = 0;    vy = Math.abs(vy); angle = Math.atan2(vy, vx); }

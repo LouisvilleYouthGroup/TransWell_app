@@ -3,9 +3,9 @@ from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from django.db.models import Q, Count
+from django.db.models import Q, Count, Avg
 from ..serializers import ResourceSerializer, ResourceReviewSerializer
-from ..models import Resource, ResourceRecommendation, ResourceReview
+from ..models import Resource, ResourceRecommendation, ResourceReview, ResourceRating
 from ..permissions import IsOwnerOrReadOnlyPublic
 
 class ResourceViewSet(viewsets.ModelViewSet):
@@ -15,9 +15,11 @@ class ResourceViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         user = self.request.user
         
-        # Annotate the queryset with recommendation_count
+        # Annotate the queryset with recommendation_count and average_rating
         queryset = Resource.objects.annotate(
             recommendation_count=Count('recommendations', distinct=True),
+            avg_rating=Avg('ratings__rating'),
+            rating_count=Count('ratings', distinct=True),
         )
         
         if user.is_authenticated:
@@ -53,6 +55,44 @@ class ResourceViewSet(viewsets.ModelViewSet):
         return Response({
             'recommended': recommended,
             'recommendation_count': count,
+        })
+
+    @action(detail=True, methods=['post'], url_path='rate',
+            permission_classes=[IsAuthenticated])
+    def rate(self, request, pk=None):
+        """Rate a resource 1-5 stars. Sending the same rating again removes it."""
+        resource = self.get_object()
+        rating_value = request.data.get('rating')
+        try:
+            rating_value = int(rating_value)
+        except (TypeError, ValueError):
+            return Response({'detail': 'rating must be an integer 1-5.'},
+                            status=status.HTTP_400_BAD_REQUEST)
+        if rating_value < 1 or rating_value > 5:
+            return Response({'detail': 'rating must be between 1 and 5.'},
+                            status=status.HTTP_400_BAD_REQUEST)
+
+        obj, created = ResourceRating.objects.get_or_create(
+            resource=resource, user=request.user,
+            defaults={'rating': rating_value},
+        )
+        if not created:
+            if obj.rating == rating_value:
+                obj.delete()
+                user_rating = None
+            else:
+                obj.rating = rating_value
+                obj.save()
+                user_rating = rating_value
+        else:
+            user_rating = rating_value
+
+        from django.db.models import Avg
+        stats = resource.ratings.aggregate(avg=Avg('rating'), cnt=Count('id'))
+        return Response({
+            'user_rating': user_rating,
+            'average_rating': round(stats['avg'], 1) if stats['avg'] else None,
+            'rating_count': stats['cnt'],
         })
 
     @action(detail=True, methods=['get', 'post'], url_path='reviews',

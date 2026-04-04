@@ -141,6 +141,9 @@ class ResourceSerializer(serializers.ModelSerializer):
     tags = serializers.SerializerMethodField()
     recommendation_count = serializers.IntegerField(read_only=True)
     is_recommended = serializers.SerializerMethodField()
+    average_rating = serializers.SerializerMethodField()
+    rating_count = serializers.IntegerField(read_only=True, default=0)
+    user_rating = serializers.SerializerMethodField()
     reviews = ResourceReviewSerializer(many=True, read_only=True)
 
     class Meta:
@@ -148,10 +151,13 @@ class ResourceSerializer(serializers.ModelSerializer):
         fields = (
             'id', 'user', 'name', 'type', 'url', 'pub_date', 'public',
             'description', 'provider', 'tags',
-            'recommendation_count', 'is_recommended', 'reviews',
+            'recommendation_count', 'is_recommended',
+            'average_rating', 'rating_count', 'user_rating',
+            'reviews',
         )
         read_only_fields = ('user', 'pub_date',
-                            'recommendation_count', 'is_recommended')
+                            'recommendation_count', 'is_recommended',
+                            'average_rating', 'rating_count', 'user_rating')
 
     def get_tags(self, obj):
         # Returns a list of tag names
@@ -162,6 +168,21 @@ class ResourceSerializer(serializers.ModelSerializer):
         if request and request.user.is_authenticated:
             return obj.recommendations.filter(user=request.user).exists()
         return False
+
+    def get_average_rating(self, obj):
+        avg = getattr(obj, 'avg_rating', None)
+        if avg is not None:
+            return round(avg, 1)
+        return None
+
+    def get_user_rating(self, obj):
+        request = self.context.get('request')
+        if request and request.user.is_authenticated:
+            try:
+                return obj.ratings.get(user=request.user).rating
+            except obj.ratings.model.DoesNotExist:
+                pass
+        return None
 
 
 class CommentSerializer(serializers.ModelSerializer):
